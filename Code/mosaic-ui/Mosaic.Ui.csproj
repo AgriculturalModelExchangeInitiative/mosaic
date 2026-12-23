@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    MOSAIC, the application: declare a model, run it, read its results.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- the server collector: the envirotyping probes run in parallel and allocate ~1 GB per treatment; under the
+         workstation one, its pauses were most of a 48-treatment run (85 s of 235 s; 3 s of 67 s under this one) -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Mosaic.Ui</RootNamespace>
+    <AssemblyName>mosaic-ui</AssemblyName>
+    <!-- per-monitor DPI: without it Windows stretches the window as a bitmap on a scaled screen -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\mosaic-platform\Mosaic.Platform.csproj" />
+  </ItemGroup>
+
+  <!-- the components a model names, built before the application that runs them -->
+  <Import Project="..\..\packages\packages.targets" />
+
+</Project>

@@ -1,0 +1,55 @@
+{
+  "contract": "experiment 1",
+  "name": "",
+  "conditions": {
+    "ActualConditions": {
+      "liftedStresses": [],
+      "waterDeficitCompensation": 100,
+      "nitrogenDeficitCompensation": 100,
+      "maxTemperatureThreshold": 31
+    },
+    "AllDaily": {
+      "liftedStresses": [],
+      "stepByStep": true,
+      "waterDeficitCompensation": 50,
+      "nitrogenDeficitCompensation": 50,
+      "maxTemperatureThreshold": 30
+    },
+    "AllWholeSeason": {
+      "liftedStresses": [
+        "water",
+        "nitrogen",
+        "heat"
+      ],
+      "waterDeficitCompensation": 50,
+      "nitrogenDeficitCompensation": 50,
+      "maxTemperatureThreshold": 30
+    },
+    "NitrogenLimitedConditions": {
+      "liftedStresses": [
+        "water"
+      ],
+      "waterDeficitCompensation": 100,
+      "nitrogenDeficitCompensation": 100,
+      "maxTemperatureThreshold": 31
+    },
+    "UnlimitedConditions": {
+      "liftedStresses": [
+        "water",
+        "nitrogen",
+        "heat"
+      ],
+      "waterDeficitCompensation": 100,
+      "nitrogenDeficitCompensation": 100,
+      "maxTemperatureThreshold": 31
+    },
+    "WaterLimitedConditions": {
+      "liftedStresses": [
+        "nitrogen"
+      ],
+      "waterDeficitCompensation": 100,
+      "nitrogenDeficitCompensation": 100,
+      "maxTemperatureThreshold": 31
+    }
+  }
+}

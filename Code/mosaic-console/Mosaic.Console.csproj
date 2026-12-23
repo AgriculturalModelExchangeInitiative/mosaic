@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- the server collector: the envirotyping probes run in parallel and allocate ~1 GB per treatment; under the
+         workstation one, its pauses were most of a 48-treatment run (85 s of 235 s; 3 s of 67 s under this one) -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Mosaic.CommandLine</RootNamespace>
+    <AssemblyName>mosaic-console</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\mosaic-platform\Mosaic.Platform.csproj" />
+  </ItemGroup>
+  <!-- the components a model names, built before the console that runs them -->
+  <Import Project="..\..\packages\packages.targets" />
+</Project>

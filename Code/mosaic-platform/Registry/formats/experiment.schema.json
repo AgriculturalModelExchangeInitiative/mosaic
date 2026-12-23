@@ -1,0 +1,1579 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Experiment document (<project>.experiment.json), contract experiment 1",
+  "description": "A field absent has its default, the value of a new item. Paths are relative to the document. That a name used by a treatment is an item of the document is checked by the platform, not here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract"
+  ],
+  "properties": {
+    "contract": {
+      "const": "experiment 1"
+    },
+    "name": {
+      "type": "string"
+    },
+    "comment": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "crops": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sites": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/site"
+      }
+    },
+    "soils": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/soil"
+      }
+    },
+    "managements": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/management"
+      }
+    },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/conditions"
+      }
+    },
+    "observations": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/observations"
+      }
+    },
+    "runs": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/run"
+      }
+    },
+    "calibrations": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/calibration"
+      }
+    },
+    "graphs": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/graph"
+      }
+    }
+  },
+  "$defs": {
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "comment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "latitude": {
+          "type": "number",
+          "default": 45.8
+        },
+        "longitude": {
+          "type": "number",
+          "default": 3.1
+        },
+        "elevation": {
+          "type": "number",
+          "default": 321
+        },
+        "meanAnnualTemperature": {
+          "type": "number",
+          "default": 0
+        },
+        "annualTemperatureAmplitude": {
+          "type": "number",
+          "default": 0
+        },
+        "sowingWindow": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "integer",
+              "default": 3
+            },
+            "start": {
+              "$ref": "#/$defs/date",
+              "default": "2005-11-01"
+            },
+            "end": {
+              "$ref": "#/$defs/date",
+              "default": "2005-12-31"
+            },
+            "initialLength": {
+              "type": "integer",
+              "default": 42
+            },
+            "minimumLength": {
+              "type": "integer",
+              "default": 20
+            },
+            "temperatureSum": {
+              "type": "number",
+              "default": 500
+            },
+            "rainSum": {
+              "type": "number",
+              "default": 3
+            },
+            "temperatureThreshold": {
+              "type": "number",
+              "default": 10
+            },
+            "temperatureDaysChecked": {
+              "type": "integer",
+              "default": 10
+            },
+            "rainDaysChecked": {
+              "type": "integer",
+              "default": 3
+            }
+          }
+        },
+        "weather": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "windMeasurementHeight": {
+              "type": "number",
+              "default": 2
+            },
+            "format": {
+              "enum": [
+                "YearJdayMinMaxRainRad",
+                "YearJdayMinMaxRainRadDay",
+                "YearJdayMinMaxRainRadWindVp",
+                "YearJdayMinMaxRainRadWindVpDay",
+                "YearJdayHourlyTempRainRadWindVp",
+                "YearJdayTempRainRadWindVpHourly"
+              ]
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "soil": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "comment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pH": {
+          "type": "number",
+          "default": 6.5
+        },
+        "carbonToNitrogen": {
+          "type": "number",
+          "default": 10
+        },
+        "caco3": {
+          "type": "number",
+          "default": 0
+        },
+        "organicNitrogen": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "computed": {
+              "type": "boolean",
+              "default": false
+            },
+            "toMineralisationDepth": {
+              "type": "number",
+              "default": 800
+            },
+            "mineralisationDepth": {
+              "type": "number",
+              "default": 0.4
+            }
+          }
+        },
+        "albedo": {
+          "type": "number",
+          "default": 0.23
+        },
+        "percolation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "perLayer": {
+              "type": "boolean",
+              "default": false
+            },
+            "fromTexture": {
+              "type": "boolean",
+              "default": false
+            },
+            "coefficient": {
+              "type": "number",
+              "default": 0.7553
+            }
+          }
+        },
+        "hydraulic": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "strategy": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": "Manually"
+            },
+            "classification": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": "HYPRES"
+            },
+            "textureClass": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": "Medium"
+            },
+            "retentionCurve": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "perLayer": {
+              "type": "boolean",
+              "default": false
+            },
+            "estimated": {
+              "type": "boolean",
+              "default": false
+            },
+            "moisturePointsFromCurve": {
+              "type": "boolean",
+              "default": false
+            },
+            "residualWater": {
+              "type": "number",
+              "default": 0
+            },
+            "saturatedWater": {
+              "type": "number",
+              "default": 0
+            },
+            "alpha": {
+              "type": "number",
+              "default": 0
+            },
+            "n": {
+              "type": "number",
+              "default": 0
+            },
+            "airEntryPotential": {
+              "type": "number",
+              "default": 0
+            },
+            "b": {
+              "type": "number",
+              "default": 0
+            }
+          }
+        },
+        "mineralisation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "computed": {
+              "type": "boolean",
+              "default": false
+            },
+            "potentialConstant": {
+              "type": "number",
+              "default": 0.000341
+            },
+            "microbialEfficiency": {
+              "type": "number",
+              "default": 0.5
+            },
+            "referenceTemperature": {
+              "type": "number",
+              "default": 15
+            },
+            "temperatureAsymptote": {
+              "type": "number",
+              "default": 25
+            },
+            "temperatureCoefficient": {
+              "type": "number",
+              "default": 0.12
+            },
+            "wiltingPointFraction": {
+              "type": "number",
+              "default": 0.53
+            },
+            "activeOrganicNitrogen": {
+              "type": "number",
+              "default": 0.35
+            },
+            "pHResponse": {
+              "type": "number",
+              "default": 0.112
+            },
+            "optimalPH": {
+              "type": "number",
+              "default": 8.5
+            },
+            "clayResponse": {
+              "type": "number",
+              "default": 2.519
+            },
+            "carbonToNitrogenResponse": {
+              "type": "number",
+              "default": 0.06
+            },
+            "optimalCarbonToNitrogen": {
+              "type": "number",
+              "default": 11
+            },
+            "carbonToNitrogenSlope": {
+              "type": "number",
+              "default": 0.8
+            },
+            "carbonToNitrogenIntercept": {
+              "type": "number",
+              "default": 0.2
+            },
+            "caco3Response": {
+              "type": "number",
+              "default": 1.114
+            },
+            "previousRapeseed": {
+              "type": "number",
+              "default": 0.497
+            },
+            "previousLegume": {
+              "type": "number",
+              "default": 0.494
+            }
+          }
+        },
+        "nitrification": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fraction": {
+              "type": "number",
+              "default": 0.8
+            },
+            "minAmmonium": {
+              "type": "number",
+              "default": 1
+            },
+            "minPH": {
+              "type": "number",
+              "default": 4
+            },
+            "maxPH": {
+              "type": "number",
+              "default": 7.2
+            },
+            "optimalTemperature": {
+              "type": "number",
+              "default": 32.5
+            },
+            "temperatureScale": {
+              "type": "number",
+              "default": 16
+            },
+            "stopMoisture": {
+              "type": "number",
+              "default": 0.3
+            },
+            "optimalMoisture": {
+              "type": "number",
+              "default": 0.9
+            }
+          }
+        },
+        "particleDensity": {
+          "type": "number",
+          "default": 2.6
+        },
+        "denitrification": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "minCarbon": {
+              "type": "number",
+              "default": 1
+            },
+            "maxCarbon": {
+              "type": "number",
+              "default": 6
+            },
+            "minPotential": {
+              "type": "number",
+              "default": 1
+            },
+            "maxPotential": {
+              "type": "number",
+              "default": 20
+            },
+            "nitrateHalfSaturation": {
+              "type": "number",
+              "default": 148
+            },
+            "optimalTemperature": {
+              "type": "number",
+              "default": 47
+            },
+            "temperatureScale": {
+              "type": "number",
+              "default": 25
+            },
+            "saturationThreshold": {
+              "type": "number",
+              "default": 0.6
+            },
+            "minPH": {
+              "type": "number",
+              "default": 5.6
+            },
+            "maxPH": {
+              "type": "number",
+              "default": 9.2
+            },
+            "maxDepth": {
+              "type": "number",
+              "default": 0.2
+            }
+          }
+        },
+        "dailyWaterPotentials": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "file": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": ""
+            }
+          }
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "depth": {
+                "type": "number"
+              },
+              "saturation": {
+                "type": "number",
+                "default": 56
+              },
+              "fieldCapacity": {
+                "type": "number",
+                "default": 36
+              },
+              "wiltingPoint": {
+                "type": "number",
+                "default": 16
+              },
+              "texture": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "default": "Medium"
+              },
+              "bulkDensity": {
+                "type": "number",
+                "default": 1.4
+              },
+              "bulkDensityReference": {
+                "type": "number",
+                "default": 1.4
+              },
+              "gravel": {
+                "type": "number",
+                "default": 17
+              },
+              "clay": {
+                "type": "number",
+                "default": 30
+              },
+              "silt": {
+                "type": "number",
+                "default": 50
+              },
+              "sand": {
+                "type": "number",
+                "default": 20
+              },
+              "organicCarbon": {
+                "type": "number",
+                "default": 2.5
+              },
+              "residualWater": {
+                "type": "number",
+                "default": 0
+              },
+              "saturatedWater": {
+                "type": "number",
+                "default": 0
+              },
+              "alpha": {
+                "type": "number",
+                "default": 0
+              },
+              "n": {
+                "type": "number",
+                "default": 0
+              },
+              "airEntryPotential": {
+                "type": "number",
+                "default": 0
+              },
+              "b": {
+                "type": "number",
+                "default": 0
+              },
+              "percolationCoefficient": {
+                "type": "number",
+                "default": 0.76
+              },
+              "mineralisationRate": {
+                "type": "number",
+                "default": 4E-05
+              },
+              "roots": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "growth": {
+                    "type": "number",
+                    "default": 1.75
+                  },
+                  "branching": {
+                    "type": "number",
+                    "default": 1
+                  },
+                  "iCMeca": {
+                    "type": "number",
+                    "default": 0.02
+                  },
+                  "oCMeca": {
+                    "type": "number",
+                    "default": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "management": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "experiment": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": "no experiment"
+        },
+        "species": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": ""
+        },
+        "stageCalendar": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": ""
+        },
+        "comment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sowing": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "date": {
+              "$ref": "#/$defs/date",
+              "default": "2005-12-10"
+            },
+            "density": {
+              "type": "number",
+              "default": 200
+            },
+            "targetFertileShoots": {
+              "type": "number",
+              "default": 550
+            },
+            "depth": {
+              "type": "number",
+              "default": 4
+            }
+          }
+        },
+        "start": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "beforeSowing": {
+              "type": "boolean",
+              "default": false
+            },
+            "definedBy": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": "In days"
+            },
+            "daysBeforeSowing": {
+              "type": "integer",
+              "default": 30
+            },
+            "date": {
+              "$ref": "#/$defs/date",
+              "default": "2005-12-10"
+            }
+          }
+        },
+        "end": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "atHarvest": {
+              "type": "boolean",
+              "default": false
+            },
+            "atMaturityToo": {
+              "type": "boolean",
+              "default": false
+            },
+            "harvestDate": {
+              "$ref": "#/$defs/date",
+              "default": "2005-12-10"
+            },
+            "maxDaysFromSowing": {
+              "type": "integer",
+              "default": 0
+            }
+          }
+        },
+        "sowingDateEstimation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "relax": {
+              "type": "boolean",
+              "default": true
+            },
+            "soilDepthChecked": {
+              "type": "number",
+              "default": 30
+            },
+            "lowerMoistureThreshold": {
+              "type": "number",
+              "default": 0.75
+            },
+            "upperMoistureThreshold": {
+              "type": "number",
+              "default": 1.2
+            },
+            "daysBeforeStart": {
+              "type": "number",
+              "default": 21
+            },
+            "rainDaysChecked": {
+              "type": "number",
+              "default": 3
+            },
+            "rainThreshold": {
+              "type": "number",
+              "default": 10
+            },
+            "temperatureDaysChecked": {
+              "type": "number",
+              "default": 10
+            },
+            "minTemperatureThreshold": {
+              "type": "number",
+              "default": -4
+            },
+            "meanTemperatureThreshold": {
+              "type": "number",
+              "default": 10
+            }
+          }
+        },
+        "initial": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "waterDeficitInPercent": {
+              "type": "boolean",
+              "default": false
+            },
+            "waterDeficit": {
+              "type": "number",
+              "default": 0
+            },
+            "mineralNitrogen": {
+              "type": "number",
+              "default": 5
+            },
+            "topThirdShare": {
+              "type": "number",
+              "default": 50
+            },
+            "middleThirdShare": {
+              "type": "number",
+              "default": 40
+            },
+            "nitrateFraction": {
+              "type": "number",
+              "default": 0.75
+            }
+          }
+        },
+        "co2": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reference": {
+              "type": "number",
+              "default": 350
+            },
+            "trend": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "baseYear": {
+                  "type": "integer",
+                  "default": 2000
+                },
+                "annualChange": {
+                  "type": "number",
+                  "default": 0
+                }
+              }
+            }
+          }
+        },
+        "residues": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "defined": {
+              "type": "boolean",
+              "default": false
+            },
+            "previousCrop": {
+              "enum": [
+                "Rapeseed",
+                "Grain_legume",
+                "Other"
+              ],
+              "default": "Other"
+            },
+            "cropBeforePrevious": {
+              "enum": [
+                "Rapeseed",
+                "Grain_legume",
+                "Other"
+              ],
+              "default": "Other"
+            },
+            "type": {
+              "enum": [
+                "Mature_Crops",
+                "Catch_Crops",
+                "Manure"
+              ],
+              "default": "Mature_Crops"
+            },
+            "residue": {
+              "enum": [
+                "Cereal_Straw",
+                "Sugarbeet",
+                "Grain_maize",
+                "Soybean",
+                "Proteaginous_pea",
+                "Rapeseed",
+                "Wheat__Rye",
+                "Mustard",
+                "Phacelia",
+                "Radish__Oil_seed",
+                "Ryegrass",
+                "Bovine_manure",
+                "Ovine_manure"
+              ],
+              "default": "Cereal_Straw"
+            },
+            "organicMatterAdded": {
+              "type": "boolean",
+              "default": false
+            },
+            "dryMatter": {
+              "type": "number",
+              "default": 9
+            },
+            "carbonContent": {
+              "type": "number",
+              "default": 40
+            },
+            "isohumicCoefficient": {
+              "type": "number",
+              "default": 0.15
+            },
+            "mineralisationRate": {
+              "type": "number",
+              "default": 0.001
+            },
+            "carbonToNitrogen": {
+              "type": "number",
+              "default": 90
+            }
+          }
+        },
+        "autoIrrigationAtSowing": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "onCumulativeRain": {
+              "type": "boolean",
+              "default": true
+            },
+            "daysChecked": {
+              "type": "integer",
+              "default": 10
+            },
+            "rainThreshold": {
+              "type": "number",
+              "default": 1
+            },
+            "amount": {
+              "type": "number",
+              "default": 15
+            },
+            "waterDeficitThreshold": {
+              "type": "number",
+              "default": 70
+            },
+            "soilDepth": {
+              "type": "number",
+              "default": 0.3
+            },
+            "targetDeficit": {
+              "type": "number",
+              "default": 100
+            }
+          }
+        },
+        "autoIrrigation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "byStages": {
+              "type": "boolean",
+              "default": true
+            },
+            "startStage": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "endStage": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "startDate": {
+              "$ref": "#/$defs/date",
+              "default": "2005-12-10"
+            },
+            "endDate": {
+              "$ref": "#/$defs/date",
+              "default": "2005-12-10"
+            },
+            "onTranspirationRatio": {
+              "type": "boolean",
+              "default": true
+            },
+            "transpirationRatioThreshold": {
+              "type": "number",
+              "default": 0.9
+            },
+            "waterDeficitThreshold": {
+              "type": "number",
+              "default": 70
+            },
+            "deficitDepth": {
+              "type": "number",
+              "default": 0.3
+            },
+            "targetDeficit": {
+              "type": "number",
+              "default": 100
+            },
+            "fillRootZone": {
+              "type": "boolean",
+              "default": true
+            },
+            "depthToFill": {
+              "type": "number",
+              "default": 0.3
+            },
+            "minAmount": {
+              "type": "number",
+              "default": 10
+            },
+            "maxAmount": {
+              "type": "number",
+              "default": 50
+            }
+          }
+        },
+        "fertilisation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "checkRain": {
+              "type": "boolean",
+              "default": false
+            },
+            "rainDaysChecked": {
+              "type": "integer",
+              "default": 3
+            },
+            "maxPostponement": {
+              "type": "integer",
+              "default": 10
+            },
+            "rainThreshold": {
+              "type": "number",
+              "default": 7
+            },
+            "inPercentOfTotal": {
+              "type": "boolean",
+              "default": false
+            },
+            "totalDose": {
+              "type": "number",
+              "default": 0
+            },
+            "byNni": {
+              "type": "boolean",
+              "default": false
+            },
+            "nniThreshold": {
+              "type": "number",
+              "default": 0.8
+            },
+            "nniMultiplier": {
+              "type": "number",
+              "default": 1
+            },
+            "trend": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "baseYear": {
+                  "type": "integer",
+                  "default": 2000
+                },
+                "annualChange": {
+                  "type": "integer",
+                  "default": 0
+                }
+              }
+            }
+          }
+        },
+        "observedGrainNumber": {
+          "type": "number",
+          "default": -1
+        },
+        "applications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "nitrogen": {
+                "type": "number",
+                "default": 0
+              },
+              "fertiliser": {
+                "enum": [
+                  "Ammonium_Nitrate",
+                  "Urea_Ammonium_Nitrate",
+                  "Urea",
+                  "Anhydrous_Ammonia",
+                  "Ammonium_Sulfate",
+                  "Ammonium_Phosphate",
+                  "Calcium_Nitrate"
+                ],
+                "default": "Ammonium_Nitrate"
+              },
+              "irrigation": {
+                "type": "number",
+                "default": 0
+              },
+              "date": {
+                "$ref": "#/$defs/date"
+              },
+              "stage": {
+                "type": "string"
+              }
+            },
+            "description": "On a date or at a stage: one of the two.",
+            "oneOf": [
+              {
+                "required": [
+                  "date"
+                ]
+              },
+              {
+                "required": [
+                  "stage"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "comment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "liftedStresses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Stresses of registry/stresses.txt."
+        },
+        "stepByStep": {
+          "type": "boolean",
+          "default": false
+        },
+        "waterDeficitCompensation": {
+          "type": "number",
+          "default": 0
+        },
+        "nitrogenDeficitCompensation": {
+          "type": "number",
+          "default": 0
+        },
+        "maxTemperatureThreshold": {
+          "type": "number",
+          "default": 0
+        }
+      }
+    },
+    "observations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "comment": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "canopy": {
+          "type": "string"
+        },
+        "canopyLayers": {
+          "type": "string"
+        },
+        "soilLayers": {
+          "type": "string"
+        },
+        "rootLayers": {
+          "type": "string"
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "comment": {
+          "type": "string"
+        },
+        "outputDirectory": {
+          "type": "string"
+        },
+        "outputPattern": {
+          "type": "string"
+        },
+        "stepOutputPattern": {
+          "type": "string"
+        },
+        "zip": {
+          "type": "boolean",
+          "default": false
+        },
+        "years": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "first",
+            "last"
+          ],
+          "properties": {
+            "first": {
+              "type": "integer"
+            },
+            "last": {
+              "type": "integer"
+            }
+          }
+        },
+        "allTreatments": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "management": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "site": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "soil": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "parameters": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "variety": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "conditions": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "observations": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "stageCalendar": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "treatments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "management": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "site": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "soil": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "parameters": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "variety": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "conditions": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "observations": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "model": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "stageCalendar": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "calibration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "comment": {
+          "type": "string"
+        },
+        "maximise": {
+          "type": "boolean",
+          "default": false
+        },
+        "singleRun": {
+          "type": "boolean",
+          "default": true
+        },
+        "iterative": {
+          "type": "boolean",
+          "default": false
+        },
+        "algorithm": {
+          "type": "string",
+          "default": "NelderMeadSimplex"
+        },
+        "objective": {
+          "type": "string",
+          "default": "Weighted RRMSE"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "min",
+              "max"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "step": {
+                "type": "integer",
+                "default": 1
+              }
+            }
+          }
+        },
+        "weights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "variable",
+              "weight"
+            ],
+            "properties": {
+              "variable": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "number"
+              },
+              "step": {
+                "type": "integer",
+                "default": 1
+              }
+            }
+          }
+        },
+        "observations": {
+          "type": "string"
+        },
+        "run": {
+          "type": "string"
+        },
+        "treatments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "varieties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "simplex": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rounds": {
+              "type": "integer",
+              "default": 3
+            },
+            "generations": {
+              "type": "integer",
+              "default": 20
+            },
+            "stopFitness": {
+              "type": "number",
+              "default": 0.9
+            }
+          }
+        },
+        "cmaes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rounds": {
+              "type": "integer",
+              "default": 3
+            },
+            "generations": {
+              "type": "integer",
+              "default": 20
+            },
+            "u": {
+              "type": "integer",
+              "default": 4
+            },
+            "stopFitness": {
+              "type": "number",
+              "default": 0.9
+            }
+          }
+        }
+      }
+    },
+    "graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "comment": {
+          "type": "string"
+        },
+        "orderByTreatment": {
+          "type": "boolean",
+          "default": false
+        },
+        "overlay": {
+          "type": "boolean",
+          "default": false
+        },
+        "charts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "biplot": {
+                "type": "boolean",
+                "default": false
+              },
+              "showObservations": {
+                "type": "boolean",
+                "default": false
+              },
+              "showLegend": {
+                "type": "boolean",
+                "default": false
+              },
+              "observations": {
+                "type": "string"
+              },
+              "table": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "x": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "step": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  }
+                }
+              },
+              "y": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "step": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "summary": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "treatments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+# A norm of output: the columns a file must have to be read by the other models of an intercomparison. It says what
+# each column is, never how to compute it: a model says that in its own outputs file (implements "AMEI"), and declares
+# absent what it cannot give. A value is given in the model's unit and converted to the norm's by the platform.
+#
+# AMEI: the season summary of the Agricultural Model Exchange Initiative's wheat exercise, its columns, units and ICASA
+# codes as the original model's AMEI view wrote them (OutputFileExtractorAMEI.cs). HnoAM is the grain number (its name, its
+# unit and the ICASA code H#AM say so); the published view wrote the harvest index under it, a mistake. The definitions
+# are drafted from the column names and the ICASA dictionary: to be checked against the exercise's protocol.
+contract format 1
+format "AMEI" version 1 "AMEI wheat: the season summary every model of the exercise writes, one row per treatment."
+
+table "AMEI summary", once
+  framework_ID                                icasa FRAMEWORK_ID  text               "The modelling framework."
+  model_ID                                    icasa MODEL_ID      text               "The model, as the framework names it."
+  treatment_ID                                icasa TREAT_ID      text               "The treatment."
+  planting_date                               icasa PDATE         date of Sowing     "Planting date."
+  emergence_date                              icasa PLDAE         date of Emergence  "Emergence date."
+  anthesis_date                               icasa ADAT          date of Anthesis   "Anthesis date."
+  physiologic_maturity_date                   icasa MDAT          date of Maturity   "Physiological maturity date."
+  leaf_no_per_stem_matur                      icasa LnoSM         in leaf            "Leaves on the main stem at maturity."
+  leaf_area_index_maximum                     icasa LAIX          in m2/m2           "Maximum leaf area index over the season."
+  PAR_interception_over_season                icasa LIPCCM        in %               "Share of the incident photosynthetically active radiation intercepted over the season."
+  tops_dry_weight_anthesis                    icasa CWAA          in kg DM/ha        "Above-ground dry mass at anthesis."
+  tops_dry_weight_maturity                    icasa CWAM          in kg DM/ha        "Above-ground dry mass at maturity."
+  grain_dry_wt_at_mat                         icasa GWAM          in kg DM/ha        "Grain dry mass at maturity."
+  harvest_no_at_maturity                      icasa HnoAM         in grain/m2        "Grain number at maturity."
+  grain_unit_dry_wt_matur                     icasa GWGM          in mg DM/grain     "Dry mass of one grain at maturity."
+  tops_N_at_anthesis                          icasa CNAA          in kg N/ha         "Above-ground nitrogen at anthesis."
+  tops_N_at_maturity                          icasa CNAM          in kg N/ha         "Above-ground nitrogen at maturity."
+  grain_N_at_maturity                         icasa GNAM          in kg N/ha         "Grain nitrogen at maturity."
+  grain_unit_N_matur                          icasa GNGM          in mg N/grain      "Nitrogen of one grain at maturity."
+  root_depth_maximum                          icasa RDPM          in m               "Maximum rooting depth."
+  avail_water_soil_profile_sow_mat            icasa WAVSSM        in mm              "Plant-available water in the soil profile, from sowing to maturity."
+  drainage_over_season                        icasa DRCM          in mm              "Water drained below the soil profile over the season."
+  runoff_over_season                          icasa ROCM          in mm              "Water run off the surface over the season."
+  avail_N_inorganic_soil_profile_over_season  icasa NIAVSSM       in kg N/ha         "Available mineral nitrogen in the soil profile over the season."
+  N_leached_during_season                     icasa NLCM          in kg N/ha         "Nitrogen leached over the season."
+  N_mineralization_during_season              icasa NMNCM         in kg N/ha         "Nitrogen mineralised over the season."
+  N2O_emissions_over_season                   icasa N2OECM        in kg N/ha         "Nitrous oxide emitted over the season, as nitrogen."
+  N_immobilization_cumul                      icasa NIMCM         in kg N/ha         "Nitrogen immobilised over the season."
+  N_denitrification_over_season               icasa NDNCM         in kg N/ha         "Nitrogen denitrified over the season."
+  potential_evapotrans_over_season            icasa EOCM          in mm              "Potential evapotranspiration over the season."
+  evapotrans_over_season                      icasa ETCM          in mm              "Evapotranspiration over the season."
+  potential_soil_evaporation_over_season      icasa EPSCM         in mm              "Potential soil evaporation over the season."
+  soil_evap_over_season                       icasa ESCM          in mm              "Soil evaporation over the season."
+  potential_transpiration_over_season         icasa EPPCM         in mm              "Potential transpiration over the season."
+  transpiration_over_season                   icasa EPCM          in mm              "Transpiration over the season."

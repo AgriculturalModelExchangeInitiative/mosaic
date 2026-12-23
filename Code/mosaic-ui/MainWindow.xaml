@@ -1,0 +1,1056 @@
+﻿<Window x:Class="Mosaic.Ui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Mosaic.Ui"
+        Title="MOSAIC" Height="860" Width="1400"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display"
+        Closing="ConfirmClose">
+
+    <!--
+      The shell: one sidebar on the left, in the manner of Claude — the project's files, its runs and its
+      results stacked in the order a modeller works, then what is a click (the parameters, the calibration,
+      the tools); Ctrl+B folds it to a rail. Documents in tabs, messages below, a status bar.
+    -->
+
+    <Window.Resources>
+        <local:NotNullConverter x:Key="NotNull" />
+        <BooleanToVisibilityConverter x:Key="Shown" />
+        <Style x:Key="DocumentClose" TargetType="Button">
+            <Setter Property="Content" Value="✕" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+            <Setter Property="Padding" Value="3,0,3,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="#888" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="ToolTip" Value="Close" />
+        </Style>
+
+        <!-- a section's action: shown when the pointer is on its header, as in Claude -->
+        <Style x:Key="SectionAction" TargetType="Button" BasedOn="{StaticResource Icon}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="5,2" />
+            <Setter Property="MinWidth" Value="24" />
+            <Setter Property="MinHeight" Value="22" />
+            <Setter Property="Foreground" Value="#5A5A64" />
+            <Setter Property="Opacity" Value="0" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DockPanel}}" Value="True">
+                    <Setter Property="Opacity" Value="1" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="Glyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <!-- a section of the sidebar: its name small and grey, darker under the pointer -->
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#8A8A93" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DockPanel}}" Value="True">
+                    <Setter Property="Foreground" Value="#45454E" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- the sidebar: a row of it, icon and words; the rail, the icon alone -->
+        <Style x:Key="NavItem" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#26262E" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Back" Background="{TemplateBinding Background}" CornerRadius="6" Padding="10,6">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="#ECECF1" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RailItem" TargetType="Button" BasedOn="{StaticResource NavItem}">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="NavGlyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Foreground" Value="#4A4A55" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="SectionHeader" TargetType="DockPanel">
+            <Setter Property="Margin" Value="4,14,0,3" />
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <!-- after the section's name: down when it is open, right when folded -->
+        <Style x:Key="Chevron" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="8" />
+            <Setter Property="Text" Value="&#xE70D;" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="6,2,0,0" />
+            <Setter Property="Foreground" Value="#8A8A93" />
+        </Style>
+
+
+        <Style x:Key="Flat" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="8,1" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <HierarchicalDataTemplate DataType="{x:Type local:ProjectNode}" ItemsSource="{Binding Children}">
+            <!-- as wide as the sidebar: a long detail ends in « … », whole in the tooltip -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="NodeTitle" Text="{Binding Title}" FontSize="14" />
+                <TextBlock x:Name="NodeDetail" Grid.Column="1" Text="{Binding Detail}" ToolTip="{Binding Detail}" Margin="8,0,0,0"
+                           Foreground="#8A8A93" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </Grid>
+            <HierarchicalDataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsItem}" Value="True">
+                    <Setter TargetName="NodeTitle" Property="FontSize" Value="13" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsMissing}" Value="True">
+                    <Setter TargetName="NodeTitle" Property="Foreground" Value="#9A9AA3" />
+                    <Setter TargetName="NodeDetail" Property="FontStyle" Value="Italic" />
+                </DataTrigger>
+            </HierarchicalDataTemplate.Triggers>
+        </HierarchicalDataTemplate>
+
+        <HierarchicalDataTemplate DataType="{x:Type local:ResultNode}" ItemsSource="{Binding Children}">
+            <!-- as wide as the column: a long detail ends in « … », whole in the tooltip -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="ResultTitle" Text="{Binding Title}" FontSize="14" />
+                <TextBlock Grid.Column="1" Text="{Binding Detail}" ToolTip="{Binding Detail}" Margin="8,0,0,0" Foreground="#8A8A93" FontSize="12"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </Grid>
+            <HierarchicalDataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsFile}" Value="True">
+                    <Setter TargetName="ResultTitle" Property="FontSize" Value="13" />
+                </DataTrigger>
+            </HierarchicalDataTemplate.Triggers>
+        </HierarchicalDataTemplate>
+
+        <DataTemplate DataType="{x:Type local:RunEntry}">
+            <DockPanel>
+                <CheckBox DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,3,8,0" IsChecked="{Binding Mark.Queued}"
+                          ToolTip="Ticked: run by the button under the list, one after the other" />
+                <StackPanel>
+                    <TextBlock Text="{Binding Name}" FontSize="14" />
+                    <TextBlock FontSize="12" Foreground="#8A8A93">
+                        <Run Text="{Binding Detail, Mode=OneWay}" /><Run x:Name="QueueState" Text="{Binding Mark.State, Mode=OneWay, StringFormat=' · {0}'}" Foreground="#4F46E5" />
+                    </TextBlock>
+                </StackPanel>
+            </DockPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Mark.HasState}" Value="False">
+                    <Setter TargetName="QueueState" Property="Text" Value="" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="SideColumn" Width="280" MinWidth="200" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ============================================================== the sidebar
+                 One column, in the manner of Claude: the project's three lists stacked in the order of the work —
+                 its files, its runs, its results —, each folding on its header; under them, what is a click: the
+                 parameters, the calibration, the import, the other tools. Ctrl+B folds it to a rail of icons. -->
+            <Border Grid.Column="0" x:Name="Side" Background="#FAFAFC" BorderBrush="#E3E3E8" BorderThickness="0,0,1,0">
+                <Grid>
+                    <!-- the rail, folded -->
+                    <StackPanel x:Name="SideRail" Visibility="Collapsed" Margin="0,6,0,0">
+                        <Button Style="{StaticResource RailItem}" Click="UnfoldSide" ToolTip="Show the sidebar (Ctrl+B)">
+                            <TextBlock Style="{StaticResource NavGlyph}" FontSize="17" Text="&#xE8A0;" />
+                        </Button>
+                        <Button x:Name="RailSave" Style="{StaticResource RailItem}" Click="SaveAll" Visibility="Collapsed"
+                                ToolTip="Save (Ctrl+S): something is modified" Foreground="#2563EB">
+                            <TextBlock Style="{StaticResource NavGlyph}" Text="&#xE74E;" Foreground="#2563EB" />
+                        </Button>
+                        <Separator Margin="10,4" />
+                        <Button Style="{StaticResource RailItem}" Tag="Project" Click="RailSection" ToolTip="Project files">
+                            <TextBlock Style="{StaticResource NavGlyph}" Text="&#xE8B7;" />
+                        </Button>
+                        <Button Style="{StaticResource RailItem}" Tag="Simulations" Click="RailSection" ToolTip="Runs">
+                            <TextBlock Style="{StaticResource NavGlyph}" Text="&#xE768;" />
+                        </Button>
+                        <Button Style="{StaticResource RailItem}" Tag="Results" Click="RailSection" ToolTip="Results">
+                            <TextBlock Style="{StaticResource NavGlyph}" Text="&#xE9D2;" />
+                        </Button>
+                        <Separator Margin="10,4" />
+                        <Button Style="{StaticResource RailItem}" Tag="ParametersTab" Click="NavClicked" ToolTip="Model parameters">
+                            <TextBlock Style="{StaticResource NavGlyph}" Text="&#xE968;" />
+                        </Button>
+                        <Button Style="{StaticResource RailItem}" Tag="Calibrate" Click="NavClicked" ToolTip="Calibrate varieties">
+                            <TextBlock Style="{StaticResource NavGlyph}" Text="&#xE9D9;" />
+                        </Button>
+                        <Button Style="{StaticResource RailItem}" Tag="Import" Click="NavClicked" ToolTip="Import from ICASA">
+                            <TextBlock Style="{StaticResource NavGlyph}" Text="&#xE8B5;" />
+                        </Button>
+                        <Button Style="{StaticResource RailItem}" Tag="More" Click="NavClicked" ToolTip="More tools">
+                            <TextBlock Style="{StaticResource NavGlyph}" Text="&#xE712;" />
+                        </Button>
+                    </StackPanel>
+
+                    <!-- the sidebar, open -->
+                    <DockPanel x:Name="SideFull">
+                        <DockPanel DockPanel.Dock="Top" Margin="6,8,6,0">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Click="FoldSide" MinWidth="32" MinHeight="30"
+                                    VerticalAlignment="Center" ToolTip="Hide the sidebar (Ctrl+B)">
+                                <TextBlock Style="{StaticResource Glyph}" FontSize="17" Text="&#xE89F;" />
+                            </Button>
+                            <Button x:Name="SaveButton" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Save"
+                                    Padding="12,2" Margin="0,0,4,0" VerticalAlignment="Center" Visibility="Collapsed"
+                                    Click="SaveAll" ToolTip="Ctrl+S — writes only what has changed" />
+                            <Button Style="{StaticResource Icon}" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
+                                    Padding="8,4" Click="OpenMenu" ToolTip="{Binding ProjectPath}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="ProjectName" FontSize="14" FontWeight="SemiBold" Foreground="#1F1F27"
+                                               Text="no project" TextTrimming="CharacterEllipsis" MaxWidth="150" />
+                                    <TextBlock Style="{StaticResource Glyph}" FontSize="9" Text="&#xE70D;" Margin="7,2,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                                <Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Open a project…" InputGestureText="Ctrl+O" Click="OpenProject" />
+                                        <MenuItem Header="Save as…" Click="SaveProjectAs"
+                                                  ToolTip="The project under another name: same data files, its own .model.xml" />
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </Button>
+                        </DockPanel>
+                        <TextBlock x:Name="UnsavedText" DockPanel.Dock="Top" Margin="16,0,10,2" FontSize="11" Foreground="#C2410C"
+                                   TextWrapping="Wrap" Visibility="Collapsed" />
+
+                        <!-- what is a click: the model's documents, the calibration, the tools -->
+                        <StackPanel x:Name="NavItems" DockPanel.Dock="Bottom" Margin="6,6,6,8">
+                            <Separator Margin="4,0,4,6" />
+                            <!-- the model's registries, under one entry that folds: its parameters, its species, its stage calendars -->
+                            <Button x:Name="RegistryEntry" Style="{StaticResource NavItem}" Click="RegistryFold" ToolTip="The model's registries: they apply to every project">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource NavGlyph}" Text="&#xE8F1;" />
+                                    <TextBlock Text="Registry" Margin="10,0,0,0" />
+                                    <TextBlock x:Name="RegistryChevron" Style="{StaticResource Chevron}" />
+                                </StackPanel>
+                            </Button>
+                            <StackPanel x:Name="RegistryItems" Margin="16,0,0,2">
+                                <Button Style="{StaticResource NavItem}" Tag="ParametersTab" Click="NavClicked">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavGlyph}" Text="&#xE968;" /><TextBlock Text="Model parameters" Margin="10,0,0,0" /></StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource NavItem}" Tag="SpeciesTab" Click="NavClicked">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavGlyph}" Text="&#xE8EC;" /><TextBlock Text="Species" Margin="10,0,0,0" /></StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource NavItem}" Tag="CalendarsTab" Click="NavClicked">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavGlyph}" Text="&#xE787;" /><TextBlock Text="Stage calendars" Margin="10,0,0,0" /></StackPanel>
+                                </Button>
+                            </StackPanel>
+                            <Button Style="{StaticResource NavItem}" Tag="PackagesTab" Click="NavClicked">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavGlyph}" Text="&#xE74C;" /><TextBlock Text="CROP2ML packages" Margin="10,0,0,0" /></StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource NavItem}" Tag="Calibrate" Click="NavClicked"
+                                    ToolTip="The project's calibrations: fit the varieties to the observations">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavGlyph}" Text="&#xE9D9;" /><TextBlock Text="Calibrate varieties" Margin="10,0,0,0" /></StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource NavItem}" Tag="Import" Click="NavClicked"
+                                    ToolTip="Translate an ICASA workbook (.xlsx) into a new project">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavGlyph}" Text="&#xE8B5;" /><TextBlock Text="Import from ICASA" Margin="10,0,0,0" /></StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource NavItem}" Tag="More" Click="NavClicked">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavGlyph}" Text="&#xE712;" /><TextBlock Text="More tools" Margin="10,0,0,0" /></StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- the project's lists, as in Claude: each as tall as it is, one scroll for all, each folding on its name -->
+                        <ScrollViewer x:Name="SideScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="8,0,8,6">
+                            <StackPanel x:Name="Sections">
+                                <DockPanel Style="{StaticResource SectionHeader}" Tag="Project" MouseLeftButtonUp="SectionHeaderClicked">
+                                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource SectionTitle}" Text="Project" />
+                                    <TextBlock x:Name="ProjectChevron" Style="{StaticResource Chevron}" />
+                                </DockPanel>
+                                <Grid x:Name="ProjectSection">
+                                    <TreeView x:Name="ProjectTree" BorderThickness="0" Background="Transparent" Padding="0"
+                                              ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                              PreviewMouseWheel="SideWheel"
+                                              SelectedItemChanged="ProjectNodeSelected" ContextMenuOpening="ProjectMenu"
+                                              PreviewMouseLeftButtonUp="ProjectNodeClicked">
+                                        <TreeView.Resources>
+                                            <Style TargetType="TreeViewItem" BasedOn="{StaticResource SideTreeItem}" />
+                                        </TreeView.Resources>
+                                        <TreeView.ContextMenu><ContextMenu /></TreeView.ContextMenu>
+                                    </TreeView>
+                                    <TextBlock x:Name="NoProject" Margin="10,4,10,0" TextWrapping="Wrap" Foreground="#8A8A93"
+                                               Text="No project open." />
+                                </Grid>
+
+                                <DockPanel Style="{StaticResource SectionHeader}" Tag="Simulations" MouseLeftButtonUp="SectionHeaderClicked">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource SectionAction}" Click="NewRun" ToolTip="New run">
+                                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" />
+                                    </Button>
+                                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource SectionTitle}" Text="Runs" />
+                                    <TextBlock x:Name="SimulationsChevron" Style="{StaticResource Chevron}" />
+                                </DockPanel>
+                                <DockPanel x:Name="RunPanel" Visibility="Collapsed">
+                                    <Button x:Name="RunTicked" DockPanel.Dock="Bottom" Style="{StaticResource Primary}" Margin="4,6,4,2"
+                                            Click="LaunchQueue" Visibility="Collapsed"
+                                            ToolTip="The ticked runs, one after the other; one stopped stops the rest">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE768;" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                            <TextBlock x:Name="RunTickedText" Text="Run" />
+                                        </StackPanel>
+                                    </Button>
+                                    <ListBox x:Name="RunList" BorderThickness="0" Background="Transparent" Padding="0"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                             ItemContainerStyle="{StaticResource SideListItem}" PreviewMouseWheel="SideWheel"
+                                             SelectionChanged="RunSelected" PreviewMouseLeftButtonUp="RunClicked">
+                                        <ListBox.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem x:Name="DuplicateRunItem" Header="Duplicate" Click="DuplicateRun" />
+                                                <MenuItem x:Name="DeleteRunItem" Header="Delete" Click="DeleteRun" />
+                                                <Separator />
+                                                <MenuItem Header="Run all" Click="LaunchAll" />
+                                            </ContextMenu>
+                                        </ListBox.ContextMenu>
+                                    </ListBox>
+                                </DockPanel>
+
+                                <DockPanel Style="{StaticResource SectionHeader}" Tag="Results" MouseLeftButtonUp="SectionHeaderClicked">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource SectionAction}" Click="AddResultFolder"
+                                            ToolTip="Open an outputs folder — another run, another project, the reference">
+                                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE838;" />
+                                    </Button>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource SectionAction}" Click="RefreshResultsClicked" ToolTip="Read the folders again">
+                                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE72C;" />
+                                    </Button>
+                                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource SectionTitle}" Text="Results" />
+                                    <TextBlock x:Name="ResultsChevron" Style="{StaticResource Chevron}" />
+                                </DockPanel>
+                                <StackPanel x:Name="ResultPanel" Visibility="Collapsed">
+                                    <TextBlock x:Name="NoResults" Margin="10,4,10,0" TextWrapping="Wrap"
+                                               Foreground="#8A8A93" Visibility="Collapsed"
+                                               Text="No outputs yet." />
+                                    <TreeView x:Name="ResultTree" BorderThickness="0" Background="Transparent" Padding="0"
+                                              ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                              PreviewMouseWheel="SideWheel"
+                                              SelectedItemChanged="ResultNodeSelected"
+                                              PreviewMouseLeftButtonUp="ResultNodeClicked">
+                                        <TreeView.Resources>
+                                            <Style TargetType="TreeViewItem" BasedOn="{StaticResource SideTreeItem}">
+                                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                                            </Style>
+                                        </TreeView.Resources>
+                                    </TreeView>
+                                </StackPanel>
+
+                                <!-- the graph boards kept with the project -->
+                                <DockPanel Style="{StaticResource SectionHeader}" Tag="Graphs" MouseLeftButtonUp="SectionHeaderClicked">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource SectionAction}" Click="NewBoard" ToolTip="New graph">
+                                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" />
+                                    </Button>
+                                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource SectionTitle}" Text="Graphs" />
+                                    <TextBlock x:Name="GraphsChevron" Style="{StaticResource Chevron}" />
+                                </DockPanel>
+                                <StackPanel x:Name="BoardsSection" Visibility="Collapsed">
+                                    <TextBlock x:Name="NoBoards" Margin="10,2,10,4" TextWrapping="Wrap" Foreground="#8A8A93" FontSize="12" />
+                                    <ListBox x:Name="BoardList" BorderThickness="0" Background="Transparent" Padding="0"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                             ItemContainerStyle="{StaticResource SideListItem}" PreviewMouseWheel="SideWheel" FontSize="14"
+                                             SelectionChanged="BoardSelected" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Grid>
+            </Border>
+
+            <GridSplitter x:Name="SideSplitter" Grid.Column="1" Width="4" HorizontalAlignment="Stretch" Background="Transparent"
+                          ResizeBehavior="PreviousAndNext" />
+
+            <!-- ============================================================== the documents -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition x:Name="PanelRow" Height="0" />
+                </Grid.RowDefinitions>
+
+                <TabControl x:Name="Documents" Grid.Row="0" Margin="6,6,6,0">
+
+                    <TabItem x:Name="StepTab">
+                        <TabItem.Header>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource DocumentClose}" Tag="StepTab" Click="CloseDocument" />
+                                <TextBlock Text="Components" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </TabItem.Header>
+                        <Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" MinWidth="240" />
+                                <!-- on the right, the side views side by side, as Claude's side panels -->
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- the page: the schema, edge to edge -->
+                            <local:OrderView x:Name="Graph" Grid.Column="0" />
+
+                            <!-- what the schema shows: the model (the plan's boxes), or the graph (the step's order down the page) -->
+                            <Border x:Name="ViewSwitch" Grid.Column="0" Style="{StaticResource Segments}" Panel.ZIndex="10"
+                                    HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,9,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="ShowPlan" Style="{StaticResource Segment}" Content="Model" GroupName="StepList" IsChecked="True" Checked="StepListChosen" />
+                                    <RadioButton x:Name="ShowOrder" Style="{StaticResource Segment}" Content="Graph" GroupName="StepList" Checked="StepListChosen" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- the right panel's icons, at the top right: the plan's tree on the Model (the phases on the Graph), the details, the order check; each shows or folds its view -->
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Panel.ZIndex="10"
+                                        HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,10,0">
+                                <Button x:Name="ListToggle" Style="{StaticResource Icon}" MinWidth="32" MinHeight="30" Margin="0,0,2,0"
+                                        Click="ListToggleClicked" ToolTip="Categories and components (Ctrl+L)">
+                                    <TextBlock x:Name="ListGlyph" Style="{StaticResource Glyph}" FontSize="15" Text="&#xE8FD;" />
+                                </Button>
+                                <Button x:Name="InspectorToggle" Style="{StaticResource Icon}" MinWidth="32" MinHeight="30" Margin="0,0,2,0"
+                                        Click="ToggleInspector" ToolTip="Details (Ctrl+I)">
+                                    <TextBlock Style="{StaticResource Glyph}" FontSize="15" Text="&#xE946;" />
+                                </Button>
+                                <Button x:Name="CheckToggle" Style="{StaticResource Icon}" MinWidth="32" MinHeight="30"
+                                        Click="CheckToggleClicked" ToolTip="Order check (Ctrl+K)">
+                                    <TextBlock Style="{StaticResource Glyph}" FontSize="15" Text="&#xE930;" />
+                                </Button>
+                            </StackPanel>
+
+                            <local:PaneStack x:Name="RightPanes" Grid.Column="1" />
+
+                            <!-- the side views' contents, handed to their stacks when the window opens -->
+                            <Grid x:Name="PaneHolder" Visibility="Collapsed">
+                                <DockPanel x:Name="ListPane">
+                                    <DockPanel x:Name="ListActions" DockPanel.Dock="Bottom" Margin="0,8,0,0" LastChildFill="False">
+                                        <Button DockPanel.Dock="Left" Click="OpenMenu">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                                <TextBlock Text="New" />
+                                                <TextBlock Style="{StaticResource Glyph}" FontSize="8" Text="&#xE70D;" VerticalAlignment="Center" Margin="7,1,0,0" />
+                                            </StackPanel>
+                                            <Button.ContextMenu>
+                                                <ContextMenu>
+                                                    <MenuItem Header="Component" Click="AddComponent" />
+                                                    <MenuItem Header="Category" Click="AddTopCategory" ToolTip="A new category, at the end" />
+                                                    <MenuItem Header="Category in the chosen category" Click="AddSubcategory" />
+                                                </ContextMenu>
+                                            </Button.ContextMenu>
+                                        </Button>
+                                        <Button x:Name="DeleteChosen" DockPanel.Dock="Right" Style="{StaticResource Icon}" Click="DeleteChosenClicked"
+                                                Visibility="Collapsed" Foreground="#B91C1C">
+                                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE74D;" />
+                                        </Button>
+                                        <Button x:Name="MoveDownButton" DockPanel.Dock="Right" Style="{StaticResource Icon}" Click="MoveCategoryDown" Visibility="Collapsed" ToolTip="The chosen category after its neighbour">
+                                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE74B;" />
+                                        </Button>
+                                        <Button x:Name="MoveUpButton" DockPanel.Dock="Right" Style="{StaticResource Icon}" Click="MoveCategoryUp" Visibility="Collapsed" ToolTip="The chosen category before its neighbour">
+                                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE74A;" />
+                                        </Button>
+                                    </DockPanel>
+                                    <ContentControl x:Name="ListHost" />
+                                </DockPanel>
+                                <Grid x:Name="InspectorPane" Margin="6,0,0,0">
+                                    <local:ComponentCard x:Name="ComponentSummary" />
+                                    <local:CategoryCard x:Name="CategorySummary" Visibility="Collapsed" />
+                                    <local:SimulationCard x:Name="SimulationSummary" Visibility="Collapsed" />
+                                </Grid>
+                                <local:CheckCard x:Name="CheckSummary" Margin="6,0,0,0" />
+                                <local:PlaceCard x:Name="ComponentPlace" Margin="6,0,0,0" />
+                                <local:CheckCard x:Name="ComponentCheck" Margin="6,0,0,0" />
+                            </Grid>
+                        </Grid>
+
+                        </Grid>
+                    </TabItem>
+
+
+                    <!-- a component's or a category's definition: a document of its own, beside the page it was chosen on -->
+                    <TabItem x:Name="DefineTab" Visibility="Collapsed">
+                        <TabItem.Header>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource DocumentClose}" Tag="DefineTab" Click="CloseDocument" />
+                                <TextBlock x:Name="DefineTabTitle" Text="Definition" VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </TabItem.Header>
+                        <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="320" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <local:PaneStack x:Name="ComponentPanes" Grid.Column="1" />
+                        <DockPanel Margin="18,14,18,12">
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                                <!-- the component's side views: where it stands in the order, its order check -->
+                                <StackPanel x:Name="ComponentPaneIcons" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button x:Name="PlaceToggle" Style="{StaticResource Icon}" MinWidth="32" MinHeight="30" Margin="0,0,2,0"
+                                            Click="PlaceToggleClicked" ToolTip="Where it stands in the order">
+                                        <TextBlock Style="{StaticResource Glyph}" FontSize="15" Text="&#xE707;" />
+                                    </Button>
+                                    <Button x:Name="ComponentCheckToggle" Style="{StaticResource Icon}" MinWidth="32" MinHeight="30"
+                                            Click="ComponentCheckToggleClicked" ToolTip="Its order check">
+                                        <TextBlock Style="{StaticResource Glyph}" FontSize="15" Text="&#xE930;" />
+                                    </Button>
+                                </StackPanel>
+                                <TextBlock x:Name="DefineTitle" Text="Component definition" FontSize="18" VerticalAlignment="Center"
+                                           FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                            <Grid>
+                                <ScrollViewer x:Name="ComponentSheet" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0"
+                                              DataContext="{Binding SelectedEdit}">
+                                    <StackPanel>
+
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="100" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+
+                                            <TextBlock Grid.Row="0" Text="Name" VerticalAlignment="Center" />
+                                            <TextBox Grid.Row="0" Grid.Column="1" Margin="0,3" FontSize="15"
+                                                     FontWeight="SemiBold"
+                                                     Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
+
+                                            <TextBlock Grid.Row="1" Text="Package" VerticalAlignment="Center" />
+                                            <DockPanel Grid.Row="1" Grid.Column="1" Margin="0,3">
+                                                <Button DockPanel.Dock="Right" Margin="8,0,0,0" Padding="10,2"
+                                                        Content="Fill from the package" Click="PopulateComponent"
+                                                        ToolTip="Reads the package: its CROP2ML composition (its inputs, outputs, parameters and the states it carries), else the C# sources; a kiosk key and a source proposed for each." />
+                                                <ComboBox IsEditable="True"
+                                                          ItemsSource="{Binding DataContext.PackageNames, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          Text="{Binding PackageComponent, UpdateSourceTrigger=LostFocus}" />
+                                            </DockPanel>
+
+                                            <TextBlock Grid.Row="2" Text="Category" VerticalAlignment="Center" />
+                                            <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,3"
+                                                      ItemsSource="{Binding DataContext.CategoryPlaces, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                      DisplayMemberPath="Path" SelectedValuePath="Name" SelectedValue="{Binding Category}"
+                                                      ToolTip="The category of its package. Orders nothing." />
+                                            <TextBlock Grid.Row="3" Text="Stage window" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,3" Orientation="Horizontal"
+                                                        ToolTip="The window of the stage calendar the component runs in. Blank: every step of the simulation (the weather, the soil); sowing: while the crop is in the ground.">
+                                                <TextBlock Text="from" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                <ComboBox Width="150" ItemsSource="{Binding WindowStarts}" SelectedItem="{Binding WindowFrom}" />
+                                                <TextBlock Text="until" VerticalAlignment="Center" Margin="10,0,6,0" />
+                                                <ComboBox Width="150" ItemsSource="{Binding WindowEnds}" SelectedItem="{Binding WindowUntil}" IsEnabled="{Binding HasWindow}" />
+                                                <TextBlock Style="{StaticResource Faint}" FontSize="11" Margin="10,0,0,0" VerticalAlignment="Center" Text="{Binding Conditions}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Row="4" Text="Own states" VerticalAlignment="Center"
+                                                       Visibility="{Binding ShowsCarried, Converter={StaticResource Shown}}" />
+                                            <DockPanel Grid.Row="4" Grid.Column="1" Margin="0,3"
+                                                       Visibility="{Binding ShowsCarried, Converter={StaticResource Shown}}"
+                                                       ToolTip="Its own states: values it keeps from one step to the next, found in its code. MOSAIC hands each back to it at the next step; nothing to wire.">
+                                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Faint}" FontSize="11" Margin="8,0,0,0"
+                                                           VerticalAlignment="Center" Text="kept from the previous step" />
+                                                <ItemsControl ItemsSource="{Binding CarriedNames}" VerticalAlignment="Center">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Background="#F1F5F9" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10"
+                                                                    Padding="8,1,8,1" Margin="0,1,6,1">
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11.5" VerticalAlignment="Center" />
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </DockPanel>
+                                        </Grid>
+
+                                        <DockPanel Margin="0,0,0,8">
+                                            <Button DockPanel.Dock="Right" Margin="8,0,0,0" Padding="6,0" FontSize="11" Content="Revert to shipped"
+                                                    Click="RevertComponentToShipped"
+                                                    Visibility="{Binding CanRevertToShipped, Converter={StaticResource Shown}}"
+                                                    ToolTip="Drops your library's version: the shipped component of this name comes back" />
+                                            <Button DockPanel.Dock="Right" Margin="8,0,0,0" Padding="6,0" FontSize="11" Content="Move to my library"
+                                                    Click="MoveComponentToLibrary"
+                                                    Visibility="{Binding CanMoveToLibrary, Converter={StaticResource Shown}}"
+                                                    ToolTip="Your changes to this component are saved into your library, which takes precedence over the shipped component" />
+                                            <TextBlock Style="{StaticResource Faint}" FontSize="11" VerticalAlignment="Center" Text="{Binding Origin}"
+                                                       ToolTip="{Binding OriginTip}" />
+                                        </DockPanel>
+
+                                        <TextBlock Foreground="#B91C1C" TextWrapping="Wrap" Margin="0,0,0,8"
+                                                   Text="{Binding Problems}" />
+
+                                        <TextBlock FontWeight="SemiBold" Text="Inputs" />
+                                        <DataGrid ItemsSource="{Binding Inputs}" Margin="0,0,0,16"
+                                                  AutoGenerateColumns="False" CanUserAddRows="True"
+                                                  CanUserDeleteRows="True" HeadersVisibility="Column"
+                                                  GridLinesVisibility="Horizontal">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Package variable" Width="180" FontFamily="Consolas"
+                                                                    Binding="{Binding Var, UpdateSourceTrigger=LostFocus}">
+                                                    <DataGridTextColumn.CellStyle>
+                                                        <Style TargetType="DataGridCell">
+                                                            <Setter Property="ToolTip" Value="{Binding Description}" />
+                                                        </Style>
+                                                    </DataGridTextColumn.CellStyle>
+                                                </DataGridTextColumn>
+                                                <DataGridTemplateColumn Header="From" Width="260">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding FromText}" ToolTip="{Binding KeyTip}" />
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                                        <DataTemplate>
+                                                            <DockPanel>
+                                                                <ComboBox DockPanel.Dock="Right" Width="130" Margin="4,0,0,0"
+                                                                          ToolTip="Read as a window: true from this stage until the one chosen here"
+                                                                          Visibility="{Binding IsStage, Converter={StaticResource Shown}}"
+                                                                          ItemsSource="{Binding UntilChoices}"
+                                                                          SelectedItem="{Binding UntilStage, UpdateSourceTrigger=PropertyChanged}" />
+                                                                <ComboBox IsEditable="True" TextSearch.TextPath="Label" MaxDropDownHeight="360"
+                                                                          VirtualizingPanel.IsVirtualizing="True" ScrollViewer.CanContentScroll="True"
+                                                                          FocusManager.FocusedElement="{Binding RelativeSource={RelativeSource Self}}"
+                                                                          ItemsSource="{Binding Choices}"
+                                                                          Text="{Binding Source, UpdateSourceTrigger=LostFocus}">
+                                                                    <ComboBox.ItemsPanel>
+                                                                        <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+                                                                    </ComboBox.ItemsPanel>
+                                                                    <ComboBox.ItemTemplate>
+                                                                        <DataTemplate>
+                                                                            <DockPanel>
+                                                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Note}" FontSize="10.5" Foreground="#64748B" Margin="10,0,0,0" />
+                                                                                <TextBlock Text="{Binding Label}">
+                                                                                    <TextBlock.Style>
+                                                                                        <Style TargetType="TextBlock">
+                                                                                            <Style.Triggers>
+                                                                                                <DataTrigger Binding="{Binding Recommended}" Value="True">
+                                                                                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                                                                                </DataTrigger>
+                                                                                            </Style.Triggers>
+                                                                                        </Style>
+                                                                                    </TextBlock.Style>
+                                                                                </TextBlock>
+                                                                            </DockPanel>
+                                                                        </DataTemplate>
+                                                                    </ComboBox.ItemTemplate>
+                                                                </ComboBox>
+                                                            </DockPanel>
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                                </DataGridTemplateColumn>
+                                                <DataGridTemplateColumn Header="Value" Width="170">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <Grid ToolTip="{Binding Expected}">
+                                                                <TextBlock Text="{Binding Value}" FontFamily="Consolas" TextTrimming="CharacterEllipsis" />
+                                                                <TextBlock Text="{Binding ValueHint}" FontSize="11" Foreground="#94A3B8" FontStyle="Italic"
+                                                                           TextTrimming="CharacterEllipsis" />
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                                        <DataTemplate>
+                                                            <TextBox Text="{Binding Value, UpdateSourceTrigger=LostFocus}" FontFamily="Consolas"
+                                                                     ToolTip="{Binding Expected}" BorderThickness="0"
+                                                                     FocusManager.FocusedElement="{Binding RelativeSource={RelativeSource Self}}" />
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                                </DataGridTemplateColumn>
+                                                <DataGridTemplateColumn>
+                                                    <DataGridTemplateColumn.Header>
+                                                        <TextBlock Text="At init" ToolTip="Read once, for the package's own Init, before its first step; not read on the steps after. A variable read at Init and every step takes two rows." />
+                                                    </DataGridTemplateColumn.Header>
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <CheckBox HorizontalAlignment="Center"
+                                                                      IsChecked="{Binding Init, UpdateSourceTrigger=PropertyChanged}" />
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                </DataGridTemplateColumn>
+                                                <DataGridTemplateColumn Header="Previous step">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <CheckBox HorizontalAlignment="Center"
+                                                                      IsChecked="{Binding PreviousStep, UpdateSourceTrigger=PropertyChanged}" />
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                </DataGridTemplateColumn>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+
+                                        <TextBlock FontWeight="SemiBold" Text="Outputs" />
+                                        <DataGrid ItemsSource="{Binding Outputs}" Margin="0,0,0,8"
+                                                  AutoGenerateColumns="False" CanUserAddRows="True"
+                                                  CanUserDeleteRows="True" HeadersVisibility="Column"
+                                                  GridLinesVisibility="Horizontal">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Package variable" Width="180" FontFamily="Consolas"
+                                                                    Binding="{Binding Var, UpdateSourceTrigger=LostFocus}">
+                                                    <DataGridTextColumn.CellStyle>
+                                                        <Style TargetType="DataGridCell">
+                                                            <Setter Property="ToolTip" Value="{Binding VarTip}" />
+                                                        </Style>
+                                                    </DataGridTextColumn.CellStyle>
+                                                </DataGridTextColumn>
+                                                <DataGridTextColumn Header="Read by" IsReadOnly="True" Width="*"
+                                                                    Binding="{Binding ReadBy, Mode=OneWay}" />
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+
+                                        <TextBlock FontWeight="SemiBold" Margin="0,8,0,0" Text="Parameters" />
+                                        <DataGrid ItemsSource="{Binding Parameters}" Margin="0,0,0,8"
+                                                  AutoGenerateColumns="False" CanUserAddRows="True"
+                                                  CanUserDeleteRows="True" HeadersVisibility="Column"
+                                                  GridLinesVisibility="Horizontal">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Parameter" Width="220" FontFamily="Consolas"
+                                                                    Binding="{Binding Name}" />
+                                                <DataGridTemplateColumn Header="Source" Width="100">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding Source}" />
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                                        <DataTemplate>
+                                                            <ComboBox ItemsSource="{Binding DataContext.ParameterSources, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                      SelectedItem="{Binding Source, UpdateSourceTrigger=PropertyChanged}" />
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                                </DataGridTemplateColumn>
+                                                <DataGridTemplateColumn Header="Reference" Width="260">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock FontFamily="Consolas" Text="{Binding Reference}" />
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                                        <DataTemplate>
+                                                            <ComboBox IsEditable="True" FontFamily="Consolas"
+                                                                      FocusManager.FocusedElement="{Binding RelativeSource={RelativeSource Self}}"
+                                                                      ItemsSource="{Binding DataContext.ReferenceChoices, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                      Text="{Binding Reference, UpdateSourceTrigger=LostFocus}" />
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                                </DataGridTemplateColumn>
+                                                <DataGridTextColumn Header="Factor" Width="70" FontFamily="Consolas"
+                                                                    Binding="{Binding Factor, UpdateSourceTrigger=LostFocus}" />
+                                                <DataGridTextColumn Header="Offset" Width="70" FontFamily="Consolas"
+                                                                    Binding="{Binding Offset, UpdateSourceTrigger=LostFocus}" />
+                                                <DataGridTextColumn Header="In the project" IsReadOnly="True" Width="*"
+                                                                    Binding="{Binding State, Mode=OneWay}" />
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+
+
+
+                                        <Expander Header="Details" Margin="0,8,0,8">
+                                            <Grid Margin="0,6,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="100" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+
+                                                <TextBlock Grid.Row="0" Text="Method" VerticalAlignment="Center" />
+                                                <DockPanel Grid.Row="0" Grid.Column="1" Margin="0,3">
+                                                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Faint}"
+                                                               FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                               Text="empty = Estimate" />
+                                                    <TextBox Text="{Binding Method, UpdateSourceTrigger=LostFocus}" />
+                                                </DockPanel>
+
+                                                <TextBlock Grid.Row="1" Text="Place" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,4" Text="{Binding Place}" />
+
+                                                <TextBlock Grid.Row="2" Text="Unit" VerticalAlignment="Center" />
+                                                <TextBox Grid.Row="2" Grid.Column="1" Margin="0,3" FontFamily="Consolas"
+                                                         Text="{Binding Unit, UpdateSourceTrigger=LostFocus}"
+                                                         ToolTip="The one unit of its package it calls; empty: the package's composite" />
+
+                                                <TextBlock Grid.Row="3" Text="Time step" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Row="3" Grid.Column="1" Margin="0,4" Text="{Binding Step}"
+                                                           ToolTip="As its package computes: hourly, it works hour by hour on the step's hourly values" />
+                                            </Grid>
+                                        </Expander>
+                                    </StackPanel>
+                                </ScrollViewer>
+                                    <local:CategoryDocument x:Name="CategorySheet" Visibility="Collapsed" />
+                            </Grid>
+                        </DockPanel>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- the simulation of each treatment: its clock and its crop calendar, set in the files that hold them -->
+                    <TabItem x:Name="SimulationTab" Visibility="Collapsed">
+                        <TabItem.Header>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource DocumentClose}" Tag="SimulationTab" Click="CloseDocument" />
+                                <TextBlock Text="Simulation" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </TabItem.Header>
+                        <local:SimulationDocument x:Name="SimulationSheet" />
+                    </TabItem>
+
+                    <TabItem x:Name="ParametersTab" Visibility="Collapsed">
+                        <TabItem.Header>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource DocumentClose}" Tag="ParametersTab" Click="CloseDocument" />
+                                <TextBlock Text="Parameters" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </TabItem.Header>
+                        <local:ParameterDocument x:Name="ParameterSheet" />
+                    </TabItem>
+
+                    <TabItem x:Name="WarningsTab" Visibility="Collapsed">
+                        <TabItem.Header>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource DocumentClose}" Tag="WarningsTab" Click="CloseDocument" />
+                                <TextBlock Text="Warnings" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </TabItem.Header>
+                        <local:WarningDocument x:Name="WarningSheet" />
+                    </TabItem>
+
+                    <TabItem x:Name="CalendarsTab" Visibility="Collapsed">
+                        <TabItem.Header>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource DocumentClose}" Tag="CalendarsTab" Click="CloseDocument" />
+                                <TextBlock Text="Stage calendars" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </TabItem.Header>
+                        <local:CalendarsDocument x:Name="CalendarsSheet" />
+                    </TabItem>
+
+                    <TabItem x:Name="SpeciesTab" Visibility="Collapsed">
+                        <TabItem.Header>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource DocumentClose}" Tag="SpeciesTab" Click="CloseDocument" />
+                                <TextBlock Text="Species" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </TabItem.Header>
+                        <local:SpeciesDocument x:Name="SpeciesSheet" />
+                    </TabItem>
+
+                    <TabItem x:Name="PackagesTab">
+                        <TabItem.Header>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource DocumentClose}" Tag="PackagesTab" Click="CloseDocument" />
+                                <TextBlock Text="CROP2ML packages" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </TabItem.Header>
+                            <Grid Margin="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="280" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <DockPanel Grid.Column="0" Margin="0,0,12,0">
+                                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Faint}"
+                                               Margin="0,0,0,6" Text="{Binding PackageSummary}" />
+                                    <Button DockPanel.Dock="Top" Content="Import a CROP2ML package…" Padding="10,3" Margin="0,0,0,8"
+                                            HorizontalAlignment="Left" Click="ImportPackage"
+                                            ToolTip="Copies the package into packages/ (its project, or its src/cs), asks for its category, builds it, then offers a component that calls it" />
+                                    <Border DockPanel.Dock="Top" Style="{StaticResource Segments}" HorizontalAlignment="Left" Margin="0,0,0,8">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="ShowPackages" Style="{StaticResource Segment}" Content="Packages" GroupName="PackageView" IsChecked="True" Checked="PackageViewChosen" />
+                                            <RadioButton x:Name="ShowCategories" Style="{StaticResource Segment}" Content="Categories" GroupName="PackageView" Checked="PackageViewChosen" />
+                                        </StackPanel>
+                                    </Border>
+                                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                        <Grid>
+                                            <TextBox x:Name="PackageSearchBox" Padding="4,3"
+                                                     Text="{Binding PackageSearch, UpdateSourceTrigger=PropertyChanged}" />
+                                            <TextBlock Text="Search" Margin="7,0,0,0"
+                                                       VerticalAlignment="Center" IsHitTestVisible="False" Foreground="#9CA3AF">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Text, ElementName=PackageSearchBox}" Value="">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                    </StackPanel>
+                                    <Button x:Name="NewCategoryButton" DockPanel.Dock="Bottom" Content="New category…" Padding="10,3" Margin="0,8,0,0"
+                                            HorizontalAlignment="Left" Click="NewPackageCategory" Visibility="Collapsed" />
+                                    <local:CategoryTree x:Name="PackageTree" Visibility="Collapsed" />
+                                    <ListBox x:Name="PackageList" ItemsSource="{Binding PackagesView}" SelectedItem="{Binding SelectedPackage}">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="8,2,0,2">
+                                                    <TextBlock Text="{Binding Name}" />
+                                                    <TextBlock Style="{StaticResource Faint}" FontSize="11" Text="{Binding Line}" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </DockPanel>
+
+                                <Grid Grid.Column="1">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="160" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Style="{StaticResource Title}"
+                                               Text="{Binding SelectedPackage.Name}" />
+                                    <StackPanel Grid.Row="1" Margin="0,2,0,8">
+                                        <TextBlock Style="{StaticResource Faint}" TextWrapping="Wrap"
+                                                   Text="{Binding SelectedPackageUsedBy}" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,6,0,4">
+                                            <Button Content="Category…" Padding="10,2" Margin="0,0,6,0" Click="ChangeSelectedCategory" />
+                                            <Button Content="Open folder" Padding="10,2" Click="OpenPackageFolder"
+                                                    IsEnabled="{Binding SelectedPackageFolder, Converter={StaticResource NotNull}}"
+                                                    ToolTip="{Binding SelectedPackageFolder}" />
+                                            <Button Content="Rebuild" Padding="10,2" Margin="6,0,0,0" Click="RebuildPackage"
+                                                    IsEnabled="{Binding SelectedPackageProject, Converter={StaticResource NotNull}}"
+                                                    ToolTip="Rebuilds this package after a change to its code: the next run takes the new version, without restarting" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,2,0,4">
+                                            <TextBlock Text="Version" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                            <TextBox Width="80" Text="{Binding SelectedPackageVersion, UpdateSourceTrigger=LostFocus}"
+                                                     IsReadOnly="{Binding SelectedPackageVersionLocked}" />
+                                        </StackPanel>
+                                        <TextBlock x:Name="PackageBuildReport" TextWrapping="Wrap" FontFamily="Consolas" FontSize="11"
+                                                   Visibility="Collapsed" Margin="0,0,0,4" />
+                                        <TextBlock TextWrapping="Wrap" Margin="0,2,0,0"
+                                                   Text="{Binding SelectedPackageShape}" />
+                                    </StackPanel>
+
+                                    <DataGrid Grid.Row="2" ItemsSource="{Binding SelectedPackage.Variables}"
+                                              AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                              GridLinesVisibility="Horizontal" FontSize="12">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="declared as" Binding="{Binding Owner}" FontFamily="Consolas" />
+                                            <DataGridTextColumn Header="name" Binding="{Binding Name}" FontFamily="Consolas" />
+                                            <DataGridTextColumn Header="type" Binding="{Binding Type}" />
+                                            <DataGridTextColumn Header="unit" Binding="{Binding Units}" />
+                                            <DataGridTextColumn Header="bounds" Binding="{Binding Range}" />
+                                            <DataGridTextColumn Header="what it is" Binding="{Binding Description}" Width="*" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+
+                                    <TextBlock Grid.Row="3" Text="Entry points" FontWeight="SemiBold" Margin="0,14,0,6" />
+
+                                    <DataGrid Grid.Row="4" ItemsSource="{Binding SelectedPackage.EntryPoints}"
+                                              AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                              GridLinesVisibility="Horizontal" FontSize="12">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="class" Binding="{Binding Owner}" FontFamily="Consolas" />
+                                            <DataGridTextColumn Header="method" Binding="{Binding Name}" FontFamily="Consolas" />
+                                            <DataGridTextColumn Header="takes" Binding="{Binding Takes}" Width="*" FontFamily="Consolas" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Grid>
+                            </Grid>
+                    </TabItem>
+
+                </TabControl>
+
+                <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" Background="Transparent"
+                              ResizeBehavior="PreviousAndNext" />
+
+                <!-- ========================================================== the messages -->
+                <Border Grid.Row="2" x:Name="BottomPanel" BorderBrush="#E3E3E8" BorderThickness="0,1,0,0" Background="White">
+                    <DockPanel Margin="12,6,12,6">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource DocumentClose}" Click="TogglePanel" />
+                            <TextBlock Text="MESSAGES" FontSize="10" FontWeight="SemiBold" Foreground="#5A5A64" />
+                        </DockPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Foreground="#B91C1C" TextWrapping="Wrap" Text="{Binding Problem}" />
+                                <TextBlock Style="{StaticResource Faint}" TextWrapping="Wrap" Margin="0,2,0,0" Text="{Binding Status}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- ================================================================== the status bar -->
+        <Border Grid.Row="2" Background="#2F3542">
+            <DockPanel Margin="10,2">
+                <Button x:Name="MessagesButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Foreground="White" FontSize="11"
+                        Content="Messages" Click="TogglePanel" ToolTip="Show or hide the messages" />
+                <Button x:Name="LibraryButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Foreground="White" FontSize="11"
+                        Margin="0,0,10,0" Content="Library" Click="LibraryClicked"
+                        ToolTip="Your library: your models and components, which take precedence over the shipped ones of the same name" />
+                <CheckBox x:Name="ModelerBox" DockPanel.Dock="Right" Foreground="White" FontSize="11" VerticalAlignment="Center"
+                          Margin="0,0,14,0" Content="Modeler mode" Click="ModelerClicked"
+                          ToolTip="Shows the model's insides: components, the step's order, categories, packages, species, stage calendars, messages" />
+                <Button x:Name="WarningsButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Foreground="#FDE68A" FontSize="11"
+                        Margin="0,0,10,0" Content="Warnings" Click="ShowWarnings"
+                        ToolTip="The model's checks on the project's values" />
+                <TextBlock x:Name="RunStatus" DockPanel.Dock="Right" Foreground="#FDE68A" FontSize="11"
+                           VerticalAlignment="Center" Margin="0,0,14,0" />
+                <TextBlock x:Name="SummaryText" Foreground="White" FontSize="11" VerticalAlignment="Center" Text="{Binding Summary}" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

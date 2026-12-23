@@ -1,0 +1,62 @@
+# A norm of output: the columns a file must have to be read by the other models of an intercomparison. It says what
+# each column is, never how to compute it: a model says that in its own outputs file (implements "AgMIP"), and declares
+# absent what it cannot give. A value is given in the model's unit and converted to the norm's by the platform.
+#
+# AgMIP-Wheat, as its pilot phase defined it (Asseng et al. 2013, Nature Climate Change 3, 827-832, supplementary; the
+# columns and units as the original model's AgMIP view wrote them). Maturity is physiological maturity (AgMIP-Wheat output
+# template, Liu et al. 2023, Open Data Journal for Agricultural Research 9, table 3: “Physiological maturity date”).
+# The definitions are drafted from the column names and that template: to be checked against the protocol.
+contract format 1
+format "AgMIP" version 1 "AgMIP-Wheat (pilot): the season summary and the daily values every model of the intercomparison writes."
+
+table "AgMIP summary", once
+  Model           text                 "The model, in two letters."
+  Planting.date   date of Sowing       "Planting date."
+  Treatment       text                 "The treatment."
+  Yield           in t/ha              "Grain dry mass at maturity."
+  Emergence       date of Emergence    "Emergence date."
+  Ant             date of Anthesis     "Anthesis date."
+  Mat             date of Maturity     "Physiological maturity date."
+  FLN             in leaf              "Final number of leaves on the main stem."
+  GNumber         in grain/m2          "Grain number at maturity."
+  Biom-an         in t/ha              "Above-ground dry mass at anthesis."
+  Biom-ma         in t/ha              "Above-ground dry mass at maturity."
+  MaxLAI          number               "Maximum leaf area index over the season."
+  WDrain          in mm                "Water drained below the soil profile, from sowing to maturity."
+  CumET           in mm                "Evapotranspiration, from sowing to maturity."
+  SoilAvW         in mm                "Plant-available water in the soil profile at maturity."
+  Runoff          in mm                "Water run off the surface, from sowing to maturity."
+  Transp          in mm                "Crop transpiration, from sowing to maturity."
+  CroN-an         in kg N/ha           "Above-ground nitrogen at anthesis."
+  CroN-ma         in kg N/ha           "Above-ground nitrogen at maturity."
+  Nleac           in kg N/ha           "Nitrogen leached below the soil profile, from sowing to maturity."
+  GrainN          in kg N/ha           "Grain nitrogen at maturity."
+  Nmin            in kg N/ha           "Nitrogen mineralised, from sowing to maturity."
+  Nvol            in kg N/ha           "Nitrogen volatilised, from sowing to maturity."
+  Nimmo           in kg N/ha           "Nitrogen immobilised, from sowing to maturity."
+  SoilN           in kg N/ha           "Mineral nitrogen in the soil profile at maturity."
+  Nden            in kg N/ha           "Nitrogen denitrified, from sowing to maturity."
+  cumPARi         in MJ/m2             "Photosynthetically active radiation intercepted, from sowing to maturity."
+
+table "AgMIP daily", every step
+  Model           text                 "The model, in two letters."
+  Year            number               "The year."
+  Date            date                 "The day."
+  Treatment       text                 "The treatment."
+  Yield           in t/ha              "Grain dry mass."
+  Biom            in t/ha              "Above-ground dry mass."
+  LAI             number               "Leaf area index."
+  WDrain          in mm                "Water drained below the soil profile since sowing."
+  CumET           in mm                "Evapotranspiration since sowing."
+  SoilAvW         in mm                "Plant-available water in the soil profile."
+  Runoff          in mm                "Water run off the surface since sowing."
+  Transp          in mm                "Crop transpiration since sowing."
+  CroN            in kg N/ha           "Above-ground nitrogen."
+  Nleac           in kg N/ha           "Nitrogen leached below the soil profile since sowing."
+  GrainN          in kg N/ha           "Grain nitrogen."
+  Nmin            in kg N/ha           "Nitrogen mineralised since sowing."
+  Nvol            in kg N/ha           "Nitrogen volatilised since sowing."
+  Nimmo           in kg N/ha           "Nitrogen immobilised since sowing."
+  SoilN           in kg N/ha           "Mineral nitrogen in the soil profile."
+  Nden            in kg N/ha           "Nitrogen denitrified since sowing."
+  cumPARi         in MJ/m2/d           "Photosynthetically active radiation intercepted that day."

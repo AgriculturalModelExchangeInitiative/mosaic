@@ -1,0 +1,8 @@
+# The species the platform knows: the name a management and a model say it by, what the interface calls it, and the
+# prefixes of the ICASA crop codes (CRID) that designate it, separated by spaces. Nothing here is a model's: a model says
+# which of them it grows, and how (<grows species="…"> in its .model.xml: its parameter files, its stage calendar, its
+# irrigation window).
+contract species 1
+
+species Wheat label "wheat" icasa "WH"
+species Maize label "maize" icasa "MZ MAZ"

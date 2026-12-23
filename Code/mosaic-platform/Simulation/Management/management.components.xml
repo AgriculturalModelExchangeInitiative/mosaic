@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The simulation's components in the step: what the treatment brings — fertiliser, water — decided by its management's rules.
+     Three components: the fertilisation; the irrigation the treatment plans (dates, stages, the water a nitrogen application comes
+     with, at sowing on past rain), which reads the calendar and the weather; the irrigation the soil or the crop triggers,
+     the one step that reads the soil, the roots and the transpiration (DSSAT's reported and automatic irrigation, PCSE's
+     timed and state events). What they bring is written
+     and put on the board as the step's fluxes, which the soil takes in. The simulation's, not the model's: no .model.xml names
+     them, every step runs them, and their code is the host's (Simulation/Management), not a component of packages/.
+
+     The same declaration as a component of a package (in, out, param): the executor calls them as it calls a component,
+     so they read the board and are ordered by their links as any component is. Moved out of the registry on 26 Nov. 2026:
+     a management rule is not a process of a crop model (CROP2ML has none; APSIM's Manager scripts, PCSE's AgroManager
+     and DSSAT's management operations keep the decision out of the model's components). -->
+<components>
+  <component name="Fertilisation" category="Management" component="Mosaic.Simulation.FertilisationComponent">
+    <in key="time.current_date" var="currentDate" />
+    <in key="stress.is_unlimited_nitrogen" var="unlimited" />
+    <in key="stages.dates" var="stageDates" yesterday="true" when="stageApplicationStages" />
+    <in key="shoot.nitrogen_nutrition_index" var="nni" yesterday="true" when="isNNIUsed" />
+    <!-- the shoot's green nitrogen and dry matter of this step: N deficiency computes them at dawn from the previous step's pools,
+         which is what the original model reads (Universe.cs:1343-1344, before Crop.InitDayStep); read from the previous step, they were
+         two steps old and the dose 2-10 % short. The index and its critical concentration stay the previous step's, as published. -->
+    <in key="shoot.green_nitrogen" var="greenNitrogen" when="isNNIUsed" />
+    <in key="shoot.green_dry_matter" var="greenDryMatter" when="isNNIUsed" />
+    <in key="shoot.critical_nitrogen_concentration" var="criticalNitrogen" yesterday="true" when="isNNIUsed" />
+    <out key="soil.daily_fertilisation" var="appliedThisStep" unit="g/m2" description="Inorganic nitrogen applied this step" />
+    <out key="soil.ammonium_fraction" var="ammoniumFraction" description="Ammonium fraction of the applied fertiliser (0-1)" />
+    <out key="soil.cumulative_nitrogen_fertilisation" var="cumulativeNitrogen" unit="g/m2" description="Inorganic nitrogen applied since the start of the run" />
+    <out key="management.fertilisation_stages_applied" var="stageApplied" description="1 for each staged application already made" />
+    <param name="dateApplicationDates" project="management.applicationsOnDates" field="date" />
+    <param name="dateApplicationNitrogen" project="management.applicationsOnDates" field="nitrogen" />
+    <param name="dateApplicationAmmonium" project="management.applicationsOnDates" field="ammoniumFraction" />
+    <param name="stageApplicationStages" project="management.applicationsAtStages" field="stageInSimulation" />
+    <param name="stageApplicationNitrogen" project="management.applicationsAtStages" field="nitrogen" />
+    <param name="stageApplicationAmmonium" project="management.applicationsAtStages" field="ammoniumFraction" />
+    <param name="isTotalNitrogen" project="management.fertilisation.inPercentOfTotal" />
+    <param name="totalNApplication" project="management.fertilisation.totalDose" />
+    <param name="isNTrendApplied" project="management.fertilisation.trend.enabled" />
+    <param name="sowingYear" project="run.Run.Calendar.FinalSowingDate" field="Year" />
+    <param name="nTrendBaseYear" project="management.fertilisation.trend.baseYear" />
+    <param name="nTrendSlope" project="management.fertilisation.trend.annualChange" />
+    <param name="isNNIUsed" project="management.fertilisation.byNni" />
+    <param name="nniThreshold" project="management.fertilisation.nniThreshold" />
+    <param name="nniMultiplier" project="management.fertilisation.nniMultiplier" />
+    <param name="isPrecipitationCheckUsed" project="management.fertilisation.checkRain" />
+    <param name="cumulativePrecipitationThreshold" project="management.fertilisation.rainThreshold" />
+    <param name="maxPostponeDays" project="management.fertilisation.maxPostponement" />
+    <param name="weatherFile" project="run.Weather" />
+    <param name="comingRainDays" project="management.fertilisation.rainDaysChecked" />
+    <!-- 18 Dec. 2026 (G6, kept as published): the published copy of the universe did not copy the ammonium fraction of
+         the last fertiliser (the soil nitrogen's auxiliary): the envirotyping probes dissolved what was left of it as
+         nitrate -->
+    <probes reset="ammoniumFraction" />
+  </component>
+  <component name="Scheduled irrigation" category="Management" component="Mosaic.Simulation.ScheduledIrrigation">
+    <in key="time.current_date" var="currentDate" />
+    <in key="weather.rainfall" var="rainfall" />
+    <in key="stages.dates" var="stageDates" yesterday="true" when="stageApplicationStages" />
+    <in key="soil.daily_fertilisation" var="dailyFertilisation" />
+    <out key="management.scheduled_irrigation" var="scheduledIrrigation" unit="g/m2" description="Irrigations made this step by date, by growth stage, with a nitrogen application or at sowing on past rain, one entry each, in order" />
+    <out key="soil.true_daily_irrigation" var="trueDailyIrrigation" unit="g/m2" description="The last planned irrigation of the step" />
+    <out key="soil.cumulative_true_irrigation" var="cumulativeTrueIrrigation" unit="g/m2" description="Planned irrigation since the start of the run" />
+    <out key="management.irrigation_stages_applied" var="stageApplied" description="1 for each staged irrigation already made" />
+    <param name="dateApplicationDates" project="management.applicationsOnDates" field="date" />
+    <param name="dateApplicationWater" project="management.applicationsOnDates" field="water" />
+    <param name="stageApplicationStages" project="management.applicationsAtStages" field="stageInSimulation" />
+    <param name="stageApplicationWater" project="management.applicationsAtStages" field="water" />
+    <param name="autoIrrigationAfterEmergence" project="management.autoIrrigation.enabled" />
+    <param name="autoIrrigationAtSowing" project="management.autoIrrigationAtSowing.enabled" />
+    <param name="waterAppliedWithNitrogen" value="5000" />
+    <param name="sowingDate" project="run.Run.Calendar.FinalSowingDate" />
+    <param name="useCumulatedPrecipitationAtSowing" project="management.autoIrrigationAtSowing.onCumulativeRain" />
+    <param name="numberCheckDays" project="management.autoIrrigationAtSowing.daysChecked" />
+    <param name="cumulativePrecipitationThreshold" project="management.autoIrrigationAtSowing.rainThreshold" />
+    <param name="amountIrrigationSowing" project="management.autoIrrigationAtSowing.amount" factor="1000" />
+    <param name="weatherFile" project="run.Weather" />
+  </component>
+  <component name="Automatic irrigation" category="Management" component="Mosaic.Simulation.AutomaticIrrigation">
+    <in key="time.current_date" var="currentDate" />
+    <in key="stress.is_unlimited_water" var="unlimitedWater" />
+    <in key="stages.dates" var="stageDates" yesterday="true" when="autoIrrigationAfterEmergence" />
+    <in var="layerThickness" project="run.SoilProfile.LayerThickness" />
+    <in key="soil.available_water" var="availableWater" yesterday="true" when="autoIrrigationAtSowing autoIrrigationAfterEmergence" />
+    <in key="soil.max_available_water" var="maxAvailableWater" yesterday="true" when="autoIrrigationAtSowing autoIrrigationAfterEmergence" />
+    <in key="soil.potential_transpiration" var="potentialTranspiration" when="autoIrrigationAfterEmergence" />
+    <in key="soil.actual_transpiration" var="actualTranspirationPreviousStep" yesterday="true" when="autoIrrigationAfterEmergence" />
+    <in key="root.length" var="rootLength" yesterday="true" when="autoIrrigationAfterEmergence" />
+    <out key="management.automatic_irrigation" var="automaticIrrigation" unit="g/m2" description="Irrigations triggered this step by the soil or the crop, one entry each, in order" />
+    <out key="soil.daily_auto_irrigation" var="dailyAutoIrrigation" unit="g/m2" description="Automatic irrigation applied this step" />
+    <carry var="windowOpen" />
+    <param name="autoIrrigationAfterEmergence" project="management.autoIrrigation.enabled" />
+    <param name="autoIrrigationAtSowing" project="management.autoIrrigationAtSowing.enabled" />
+    <param name="sowingDate" project="run.Run.Calendar.FinalSowingDate" />
+    <param name="soilDepthSowing" project="management.autoIrrigationAtSowing.soilDepth" />
+    <param name="soilWaterDeficitThresholdSowing" project="management.autoIrrigationAtSowing.waterDeficitThreshold" />
+    <param name="targetWaterDeficitSowing" project="management.autoIrrigationAtSowing.targetDeficit" />
+    <param name="useCumulatedPrecipitationAtSowing" project="management.autoIrrigationAtSowing.onCumulativeRain" />
+    <param name="useGrowthStageWindow" project="management.autoIrrigation.byStages" />
+    <param name="startIrrigationDate" project="management.autoIrrigation.startDate" />
+    <param name="endIrrigationDate" project="management.autoIrrigation.endDate" />
+    <param name="startIrrigationStage" project="management.autoIrrigation.startStageInSimulation" />
+    <param name="endIrrigationStage" project="management.autoIrrigation.endStageInSimulation" />
+    <param name="soilDepthEmergence" project="management.autoIrrigation.depthToFill" />
+    <param name="soilDepthThresholdEmergence" project="management.autoIrrigation.deficitDepth" />
+    <param name="soilWaterDeficitThresholdEmergence" project="management.autoIrrigation.waterDeficitThreshold" />
+    <param name="targetWaterDeficitEmergence" project="management.autoIrrigation.targetDeficit" />
+    <param name="triggerOnTranspirationRatio" project="management.autoIrrigation.onTranspirationRatio" />
+    <param name="transpirationRatioThreshold" project="management.autoIrrigation.transpirationRatioThreshold" />
+    <param name="irrigateRootingZone" project="management.autoIrrigation.fillRootZone" />
+    <param name="minIrrigation" project="management.autoIrrigation.minAmount" />
+    <param name="maxIrrigation" project="management.autoIrrigation.maxAmount" />
+    <param name="extendedRootZone" value="0.05" />
+  </component>
+</components>

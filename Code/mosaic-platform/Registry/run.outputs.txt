@@ -1,0 +1,13 @@
+# The run itself, written by the platform for every model that writes tables: what the treatment was given, one row a run.
+# A model's own tables may read the same words (run.treatment in a norm's table, say). Read before the model's outputs file.
+
+table "Run", once
+
+  EXNAME      = run.experiment                                                            "Experiment"
+  TRT_NAME    = run.treatment                                                             "Treatment"
+  CRID        = run.species                                                               "Species"
+  CUL_ID      = run.cultivar                                                              "Cultivar"
+  ENVT        = run.envirotyping                                                          "Envirotyping"
+  SITE_NAME   = run.site                                                                  "Site"
+  SOIL_NAME   = run.soil                                                                  "Soil profile"
+  PDENS       = run.sowing_density                                                        "Sowing density"

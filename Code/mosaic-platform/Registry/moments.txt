@@ -1,0 +1,16 @@
+# The moments every calendar and every model share: what an output asks for (“at Maturity”, “from Sowing to Anthesis”,
+# “date of Anthesis”) whatever a calendar calls the stage. A moment says WHEN, never how it is reached: a calendar's stage
+# carries it, and the model's phenology says when that stage is reached.
+#
+# Only the moments every species has. A calendar adds its own (<moment name="FirstTiller" /> in the calendar), and
+# redefines one of these only by saying so (<moment name="Maturity" overrides="true" />).
+#
+# One line per moment: its word, the ICASA code of its date when there is one, and its definition. The definition is
+# what two models must agree on: to be checked by the scientists before it is relied on.
+contract moments 1
+
+moment Sowing     icasa PDAT  "Planting: the seed is put in the soil."
+moment Emergence  icasa EDAT  "Emergence: the first leaf appears above the soil."
+moment Anthesis   icasa ADAT  "Anthesis: the flowers shed their pollen."
+moment Maturity   icasa MDAT  "Physiological maturity: the grain stops gaining dry matter."
+moment Harvest    icasa HDAT  "Harvest: the crop is taken from the field."

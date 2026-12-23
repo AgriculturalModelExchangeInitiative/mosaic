@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The simulation's weather: the day as the site's file gives it, put on the board before any component reads it (APSIM's
+     Weather, PCSE's weather data providers, DSSAT's .WTH reader). A component of the simulation, not a component of the model:
+     it reads a file, and for the management the days to come — nothing a CROP2ML unit can do. What the weather MEANS
+     for the crop (hourly profiles, vapour pressure deficit, photoperiod, direct and diffuse light) is the model's: the
+     component of the meteorology, which reads these keys.
+
+     The same declaration as a component of a package (in, out, param), run by the executor as the management's steps
+     are (Simulation/Management/management.components.xml): no .model.xml names it, a step runs it when one of its components, or the
+     simulation itself, reads what it puts on the board. -->
+<components>
+  <component name="Weather" category="Weather" component="Mosaic.Simulation.DailyWeather">
+    <in key="time.current_date" var="date" />
+    <out key="weather.min_air_temperature" var="minTemperature" unit="degC" description="Minimum air temperature of the step" />
+    <out key="weather.max_air_temperature" var="maxTemperature" unit="degC" description="Maximum air temperature of the step" />
+    <out key="weather.mean_air_temperature" var="meanTemperature" unit="degC" description="Mean air temperature of the step" />
+    <out key="weather.radiation" var="radiation" unit="MJ m-2 d-1" description="Solar radiation of the step" />
+    <out key="weather.par" var="par" unit="MJ m-2 d-1" description="Photosynthetically active radiation of the step" />
+    <out key="weather.rainfall" var="rain" unit="g/m2" description="Rainfall of the step (1000 g/m2 = 1 mm)" />
+    <out key="weather.mean_temperature_before_sowing" var="meanTemperatureBeforeSowing" unit="degC" description="Mean air temperature before sowing" />
+    <out key="weather.carbon_dioxide" var="dailyCarbonDioxide" unit="ppm" description="Atmospheric CO2 of the step: the treatment's, with its yearly trend" />
+    <out key="weather.day_length" var="dayLength" unit="h" description="Day length as the weather file states it, -999 when it states none; the meteorology works out its own" />
+    <out key="weather.vapour_pressure" var="vapourPressure" unit="hPa" description="Air vapour pressure of the step" />
+    <out key="weather.wind" var="wind" unit="m/d" description="Wind of the step" />
+    <out key="weather.is_vapour_pressure_estimated" var="isVapourPressureEstimated" description="The step's vapour pressure is not the file's: estimated from the minimum temperature" />
+    <out key="weather.is_wind_estimated" var="isWindEstimated" description="The step's wind is not the file's: the default wind" />
+    <out key="weather.is_hourly_defined" var="isHourlyDefined" description="The weather file states hourly records" />
+    <out key="weather.is_wind_and_vapour_pressure_defined" var="isWindAndVapourPressureDefined" description="The file is the daily format that states wind and vapour pressure" />
+    <out key="weather.hourly_vapour_pressure" var="hourlyVapourPressure" unit="hPa" description="Air vapour pressure by hour, from the file" />
+    <out key="weather.hourly_par" var="hourlyPar" unit="MJ m-2 h-1" description="Incident PAR by hour, straight from the file" />
+    <out key="weather.hourly_radiation" var="hourlyRadiation" unit="MJ m-2 h-1" description="Incident solar radiation by hour, straight from the file" />
+    <out key="weather.hourly_wind" var="hourlyWind" unit="km h-1" description="Wind by hour" />
+    <out key="weather.hourly_rainfall" var="hourlyRain" unit="g/m2" description="Rainfall by hour" />
+    <out key="weather.hourly_air_temperature" var="hourlyAirTemperature" unit="degC" description="Air temperature by hour as the file gives it, not the profile the meteorology rebuilds" />
+    <out key="weather.is_defined" var="isDefined" description="The step has its weather: false past the end of the weather file" />
+    <param name="file" project="run.Weather" />
+    <param name="millimetresToGrams" value="1000" />
+    <!-- the gap filling of a file without wind or vapour pressure (the host's, review of 17 Dec. 2026): km/day, °C -->
+    <param name="defaultWind" value="240" />
+    <!-- the least wind of a file that states one, km/day, as published -->
+    <param name="minimumWind" value="100" />
+    <param name="dewPointDepression" value="0" />
+    <!-- the atmosphere's CO2: a forcing of the simulation, not a management act (review of 17 Dec. 2026); the
+         treatment states it, in the project's management item -->
+    <param name="carbonDioxide" project="management.co2.reference" />
+    <param name="carbonDioxideTrends" project="management.co2.trend.enabled" />
+    <param name="trendBaseYear" project="management.co2.trend.baseYear" />
+    <param name="trendSlope" project="management.co2.trend.annualChange" />
+  </component>
+</components>

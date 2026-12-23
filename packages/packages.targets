@@ -1,0 +1,20 @@
+<Project>
+
+  <!--
+    The packages a host can run, built BEFORE it without the host referencing them.
+
+    Nothing in the platform references a component: a model names it, and PackageLibrary finds its build in its own bin,
+    under this folder. That build has to exist, and building the start-up project alone never goes through a project nobody
+    references. Hence this build dependency: ReferenceOutputAssembly="false", the host waits for the package to be built
+    but does not see its code nor copy its dll.
+
+    One more package in this folder is taken by the wildcard; none is needed.
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)*\*.csproj"
+                      ReferenceOutputAssembly="false"
+                      Private="false" />
+  </ItemGroup>
+
+</Project>

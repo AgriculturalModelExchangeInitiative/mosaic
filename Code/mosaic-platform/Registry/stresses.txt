@@ -1,0 +1,9 @@
+# The stresses a model may lift: for the whole season of a treatment, or for one step when an output asks what the
+# step would have made without it (« shoot_dm with unlimited water »). Each is defined by what the environment keeps
+# non-limiting, not by the crop's demand. A model says which of them it lifts, and by which variable of its step
+# (<lifts stress="water" key="…" /> in its .model.xml). A stress only it has, it adds there, with its definition
+# (added="true" definition="…"), never under a name of this list.
+contract stresses 1
+
+stress water "The water of the soil is kept non-limiting: the crop takes all the water it demands."
+stress nitrogen "The mineral nitrogen of the soil is kept non-limiting: the crop takes all the nitrogen it demands, up to the compensation level of the treatment."

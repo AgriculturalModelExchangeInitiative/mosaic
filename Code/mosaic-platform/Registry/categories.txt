@@ -1,0 +1,39 @@
+# The platform's categories: the tree the packages are drawn in. The modeller's library has its own categories.txt,
+# in the same form: it adds its categories, files its packages in them, and its word wins. What is in a category is
+# indented under it.
+contract categories 1
+
+category "Soil-Plant-Atmosphere" colour #7FB3D5
+  category "Meteorology" colour #7FB3D5
+  category "Radiation" colour #7FB3D5
+  category "Energy balance" colour #7FB3D5
+
+category "Temperature and thermal time" colour #9BC5E0
+  category "Thermal time"
+
+category "Crop growth and development" colour #7DC08A
+  category "Phenology and organ genesis" colour #7DC08A
+  category "Canopy area and height" colour #7DC08A
+  category "Root system growth" colour #7DC08A
+
+category "Abiotic and biotic crop damages" colour #9AA6B2
+  category "Biotic crop damage" colour #9AA6B2 "Diseases, pests: no component yet."
+  category "Abiotic stress factors" colour #9AA6B2
+
+category "Soil" colour #A07E5A
+  category "Greenhouse gas emission" colour #A07E5A "N₂O, CH₄: no component yet."
+  category "Soil water" colour #A07E5A
+  category "Soil nutrients" colour #A07E5A
+  category "Soil carbon and organic matter" colour #A07E5A
+  category "Soil erosion" colour #A07E5A
+  category "Soil surface coverage" colour #A07E5A
+
+category "Nutrients uptake and partition" colour #D47A8A
+  category "Plant phosphorus dynamics" colour #D47A8A
+  category "Plant nitrogen dynamics" colour #D47A8A
+
+category "Biomass production and partition" colour #E0C25C
+  category "Plant biomass dynamics" colour #E0C25C
+  category "Grain number and size" colour #E0C25C
+
+category "Arbitration" colour #A78BCF "The organs' arbitrator, called between the components it serves."

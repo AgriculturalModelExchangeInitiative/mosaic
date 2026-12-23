@@ -1,0 +1,73 @@
+# The stage calendars: how a simulation names the crop's stages. Contract "calendars 2".
+# A calendar is a standard scale, neutral: it knows no model. One may serve
+# several species, a species may be described in several; a model says, species by species, the one a simulation uses
+# when it chooses none (its <grows calendar>), and a management says the one its stages are written in.
+#
+# A calendar is its stages, in the order the crop goes through them: the name a management says (in the experiment document); label, what
+# the interface shows; report, what the output files write (the name when absent); moment, what the outputs ask for:
+# one every calendar shares (moments.txt: Sowing, Emergence, Anthesis, Maturity, Harvest) or one the calendar adds, said
+# by a "moment" line before its stages (a shared one is redefined only by saying so: moment Maturity overrides).
+#
+# The registry gives the scale's codes only. A model adds the stages its phenology has between two codes (end of
+# vernalisation, floral initiation…) in its .model.xml, in its bridge to the calendar: <calendar species="Wheat"
+# name="Zadoks"> lists every stage it reaches, in order, with the word its phenology publishes when the stage is reached
+# (phenology.calendar_stages); a stage there that the calendar has not, given a label, is added after the one before it.
+# A stage the model gives no word is never reached. Two calendars translate into each other by the model's word when it
+# bridges both, failing that by the moment.
+#
+# The simulation's stage calendar (MOSAIC) puts on the board, at the end of each step, stages.dates: the date each stage
+# of its calendar was reached, by the stage's name.
+contract calendars 2
+
+# The Zadoks decimal code of cereal growth stages (Zadoks, Chang & Konzak 1974, Weed Research 14: 415-421). Maturity,
+# the shared moment, is physiological maturity, as AgMIP-Wheat and ICASA (MDAT) define it: the end of grain filling, Z91.
+# Z92 is harvest ripeness: a moment of this calendar.
+calendar Zadoks label "Zadoks scale (cereals)"
+  moment FirstTiller
+  moment SecondTiller
+  moment ThirdTiller
+  moment PseudoStemErection
+  moment FirstNodeDetectable
+  moment SecondNodeDetectable
+  moment FlagLeafJustVisible
+  moment FlagLeafLiguleVisible
+  moment EndCellDivision
+  moment MidGrainFilling
+  moment HarvestRipeness
+  stage ZC_00_Sowing label "Z00 — sowing" moment Sowing
+  stage ZC_10_Emergence label "Z10 — emergence" moment Emergence
+  stage ZC_21_MainShootPlus1Tiller label "Z21 — 1 tiller" moment FirstTiller
+  stage ZC_22_MainShootPlus2Tiller label "Z22 — 2 tillers" moment SecondTiller
+  stage ZC_23_MainShootPlus3Tiller label "Z23 — 3 tillers" moment ThirdTiller
+  stage ZC_30_PseudoStemErection label "Z30 — ear at 1 cm (pseudostem erection)" moment PseudoStemErection
+  stage ZC_31_1stNodeDetectable label "Z31 — 1st node" moment FirstNodeDetectable
+  stage ZC_32_2ndNodeDetectable label "Z32 — 2nd node" moment SecondNodeDetectable
+  stage ZC_37_FlagLeafJustVisible label "Z37 — flag leaf just visible" moment FlagLeafJustVisible
+  stage ZC_39_FlagLeafLiguleJustVisible label "Z39 — flag leaf ligule just visible" moment FlagLeafLiguleVisible
+  stage ZC_65_Anthesis label "Z65 — anthesis" moment Anthesis
+  stage ZC_75_EndCellDivision label "Z75 — end of cell division" report "End cell division" moment EndCellDivision
+  stage ZC_85_MidGrainFilling label "Z85 — mid grain filling" moment MidGrainFilling
+  stage ZC_91_EndGrainFilling label "Z91 — end of grain filling" report "End grain filling" moment Maturity
+  stage ZC_92_Maturity label "Z92 — maturity" moment HarvestRipeness
+
+# The BBCH scale of maize (Meier 2001, Growth stages of mono- and dicotyledonous plants, BBCH Monograph): its codes
+# differ from one crop to another, hence the crop in the name. No model bridges a maize phenology to it yet.
+calendar BBCH-maize label "BBCH scale (maize)"
+  moment PseudoStemErection
+  moment FirstNodeDetectable
+  moment SecondNodeDetectable
+  moment FlagLeafLiguleVisible
+  moment PanicleVisible
+  moment Silking
+  moment EndCellDivision
+  stage BBCH_00_Sowing label "BBCH 00 — sowing" moment Sowing
+  stage BBCH_10_Emergence label "BBCH 10 — emergence" moment Emergence
+  stage BBCH_30_PseudoStemElongation label "BBCH 30 — beginning of elongation" moment PseudoStemErection
+  stage BBCH_31_1stNodeDetectable label "BBCH 31 — 1st node" moment FirstNodeDetectable
+  stage BBCH_32_2ndNodeDetectable label "BBCH 32 — 2nd node" moment SecondNodeDetectable
+  stage BBCH_1n_FlagLeafLiguleJustVisible label "flag leaf ligule just visible" moment FlagLeafLiguleVisible
+  stage BBCH_53_PanicleVisible label "BBCH 53 — tassel visible" moment PanicleVisible
+  stage BBCH_63_Anthesis label "BBCH 63 — male anthesis" moment Anthesis
+  stage BBCH_63_Silking label "BBCH 63 — silking" moment Silking
+  stage BBCH_75_EndCellDivision label "BBCH 75 — end of cell division" report "End cell division" moment EndCellDivision
+  stage BBCH_87_Maturity label "BBCH 87 — maturity" report "Maturity" moment Maturity

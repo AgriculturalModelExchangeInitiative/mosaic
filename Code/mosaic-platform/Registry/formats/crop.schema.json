@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Crop library (<name>.crop.json), contract crop 1",
+  "description": "Parameter sets (a species' parameters) and varieties, by name; the parameters are those the model's packages declare.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract"
+  ],
+  "properties": {
+    "contract": {
+      "const": "crop 1"
+    },
+    "comment": {
+      "type": "string"
+    },
+    "parameterSets": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "varieties": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/item"
+      }
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "comment": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Mosaic</RootNamespace>
+    <AssemblyName>Mosaic.Platform</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- the tables a model writes out (Outputs/Declared/TableFile.cs) -->
+    <PackageReference Include="Parquet.Net" Version="5.0.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the repository's models (models/: a .model.xml and its outputs file each), shipped beside the executable; none in MOSAIC
+         itself, as packages/ has no package -->
+    <None Include="..\..\models\**\*.model.xml;..\..\models\**\*.outputs.txt" LinkBase="models" CopyToOutputDirectory="PreserveNewest" />
+    <!-- the simulation's steps (weather, fertilisation, irrigation): carried in the platform, no file beside it to edit -->
+    <EmbeddedResource Include="Simulation\Management\management.components.xml" LogicalName="Mosaic.Simulation.Management.management.components.xml" />
+    <EmbeddedResource Include="Simulation\Weather\weather.components.xml" LogicalName="Mosaic.Simulation.Weather.weather.components.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the platform's registry, shipped beside the executable (registry/): the lists every model shares -->
+    <Content Include="Registry\moments.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>registry\moments.txt</Link>
+    </Content>
+    <Content Include="Registry\calendars.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>registry\calendars.txt</Link>
+    </Content>
+    <Content Include="Registry\stresses.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>registry\stresses.txt</Link>
+    </Content>
+    <Content Include="Registry\species.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>registry\species.txt</Link>
+    </Content>
+    <Content Include="Registry\categories.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>registry\categories.txt</Link>
+    </Content>
+    <Content Include="Registry\run.outputs.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>registry\run.outputs.txt</Link>
+    </Content>
+    <Content Include="Registry\formats\*.txt;Registry\formats\*.schema.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>registry\formats\%(Filename)%(Extension)</Link>
+    </Content>
+    <!-- what the ICASA import starts a project from -->
+    <Content Include="Import\Icasa\Templates\**\*.*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>IcasaTemplates\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </Content>
+  </ItemGroup>
+</Project>
